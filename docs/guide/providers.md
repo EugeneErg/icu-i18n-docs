@@ -1,0 +1,29 @@
+# Translation providers
+
+A provider translates; the translator decides what to ask and checks the answers. Providers are tried in order:
+what one cannot translate, or translates wrong, goes to the next.
+
+| Provider | Package | Translates | Notes |
+|---|---|---|---|
+| Any language model | [llm](/packages/llm) | whole messages and texts | OpenAI-compatible servers (OpenAI, OpenRouter, DeepSeek, Mistral, Ollama, LM Studio, vLLM), command-line tools |
+| Claude | [claude](/packages/claude) | whole messages and texts | the Anthropic API, or the `claude` command-line tool with its own sign-in |
+| Google Translate | [google-informal](/packages/google-informal) | texts | free, no key; no SLA — for development and drafts |
+| Your own | `TranslatorInterface` (core) | texts | a few methods: translate, detect, say which languages it can |
+
+## Texts and whole messages
+
+A **text provider** (`TranslatorInterface`) gets one sentence at a time, with arguments as numbered
+placeholders: `Hello, {0}!`. It never sees ICU, so it cannot break it; it may translate each form of a plural
+separately, without the others.
+
+A **message provider** (`MessageTranslatorInterface`, language models) gets the whole ICU message with its context
+and note, and answers with ICU in the forms of the target language. It sees the sentence as a whole — better
+grammar, consistent forms — and the translator checks the answer the way it checks an import: the same
+arguments and selectors, the plural forms of the language, the same markup. A message no provider of messages
+translated goes to the text providers, variant by variant.
+
+## Order
+
+Put the provider you trust first. A typical setup: a language model for whole messages, Google behind it as the
+last resort. Every translation a provider made is stored as a machine one: see
+[Machine translations and review](/guide/review).
