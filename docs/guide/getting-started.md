@@ -8,8 +8,8 @@ composer require eugene-erg/icu-i18n-translator
 
 PHP 8.2+ with `ext-intl`. Add a [provider](/guide/providers) and the [formats](/guide/formats) of your files.
 
-On Laravel, install [`laravel-icu-i18n-translate`](/guide/laravel) instead: it brings the storage and the
-container binding.
+On a framework, install its package instead: it brings the storage, the container binding and a command that
+translates the language files — [Laravel](/guide/laravel), [Symfony, CodeIgniter or Yii](/guide/frameworks).
 
 ## Try it in memory
 
@@ -33,8 +33,8 @@ echo $translator->translateMessage('{count, plural, one {# item} other {# items}
 ## Wire it for real
 
 The translator stores what it translates behind seven repository interfaces (groups of messages, translations,
-the links between them, and the key trees of files). Implement them over your database — or take the Eloquent ones
-of the Laravel package — and give the translator your providers and formats:
+the links between them, and the key trees of files). Take them over Doctrine DBAL ([`dbal`](/packages/dbal): MySQL, MariaDB,
+PostgreSQL, SQLite), implement them over your database, or take the Eloquent ones of the Laravel package — and give the translator your providers and formats:
 
 ```php
 use EugeneErg\IcuI18nTranslator\Translator;

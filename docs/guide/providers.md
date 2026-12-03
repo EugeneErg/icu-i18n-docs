@@ -7,6 +7,11 @@ what one cannot translate, or translates wrong, goes to the next.
 |---|---|---|---|
 | Any language model | [llm](/packages/llm) | whole messages and texts | OpenAI-compatible servers (OpenAI, OpenRouter, DeepSeek, Mistral, Ollama, LM Studio, vLLM), command-line tools |
 | Claude | [claude](/packages/claude) | whole messages and texts | the Anthropic API, or the `claude` command-line tool with its own sign-in |
+| DeepL | [deepl](/packages/deepl) | texts | the context of a message steers the translation; formality |
+| Google Cloud Translation | [google-cloud](/packages/google-cloud) | texts | Basic with an API key; Advanced with a service account: glossaries, Google's language model |
+| Azure AI Translator | [azure](/packages/azure) | texts | regional resources, custom domains, containers, Custom Translator models |
+| Amazon Translate | [amazon](/packages/amazon) | texts | formality, custom terminologies; signed without the AWS SDK |
+| LibreTranslate | [libretranslate](/packages/libretranslate) | texts | open source, on your own server: texts never leave it |
 | Google Translate | [google-informal](/packages/google-informal) | texts | free, no key; no SLA — for development and drafts |
 | Your own | `TranslatorInterface` (core) | texts | a few methods: translate, detect, say which languages it can |
 
@@ -24,6 +29,7 @@ translated goes to the text providers, variant by variant.
 
 ## Order
 
-Put the provider you trust first. A typical setup: a language model for whole messages, Google behind it as the
-last resort. Every translation a provider made is stored as a machine one: see
+Put the provider you trust first. A typical setup: a language model for whole messages, DeepL (or another
+machine translation service) behind it for what the model could not do. Only DeepL takes the context of a message;
+the others translate the text alone. Every translation a provider made is stored as a machine one: see
 [Machine translations and review](/guide/review).

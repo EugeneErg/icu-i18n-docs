@@ -27,6 +27,6 @@ features:
     details: Every translation is stored and reused. A provider is asked once per text and language; what a person wrote is never overwritten by a machine.
   - title: Review built in
     details: Machine translations are marked as such in the files that can say it (PO fuzzy, XLIFF and Xcode states); clearing the mark in an editor approves the text.
-  - title: Laravel in one command
-    details: php artisan i18n:sync translates lang/ into every language, keeping what is already there.
+  - title: Your framework in one command
+    details: Laravel, Symfony, CodeIgniter and Yii — one command translates the language files into every language, keeping what is already there.
 ---
