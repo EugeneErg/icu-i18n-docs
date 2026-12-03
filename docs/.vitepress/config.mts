@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { groups } from '../../scripts/packages.mjs'
+import { productsFooter, productsNav } from '../../scripts/products.mjs'
 
 export default defineConfig({
   title: 'ICU i18n translator',
@@ -11,6 +12,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/guide/overview' },
       { text: 'Packages', link: '/packages/' },
+      productsNav('ICU i18n translator'),
     ],
     sidebar: {
       '/guide/': [
@@ -38,6 +40,6 @@ export default defineConfig({
     editLink: {
       pattern: 'https://github.com/EugeneErg/icu-i18n-docs/edit/main/docs/:path',
     },
-    footer: { message: 'MIT licensed' },
+    footer: { message: `MIT licensed · Also: ${productsFooter('ICU i18n translator')}` },
   },
 })
