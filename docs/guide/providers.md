@@ -13,7 +13,7 @@ what one cannot translate, or translates wrong, goes to the next.
 | Amazon Translate | [amazon](/packages/amazon) | texts | formality, custom terminologies; signed without the AWS SDK |
 | LibreTranslate | [libretranslate](/packages/libretranslate) | texts | open source, on your own server: texts never leave it |
 | Google Translate | [google-informal](/packages/google-informal) | texts | free, no key; no SLA — for development and drafts |
-| Your own | `TranslatorInterface` (core) | texts | a few methods: translate, detect, say which languages it can |
+| Your own | `TranslatorInterface` (core) | texts | a few methods: translate, detect, say which languages it can; over HTTP, [http-provider](/packages/http-provider) gives what the providers above share — retries, errors, markup placeholders, batches, a cached language list |
 
 ## Texts and whole messages
 

@@ -28,5 +28,5 @@ features:
   - title: Review built in
     details: Machine translations are marked as such in the files that can say it (PO fuzzy, XLIFF and Xcode states); clearing the mark in an editor approves the text.
   - title: Your framework in one command
-    details: Laravel, Symfony, CodeIgniter and Yii — one command translates the language files into every language, keeping what is already there.
+    details: Laravel, Symfony, CodeIgniter, Yii and WordPress — one command translates the language files into every language, keeping what is already there.
 ---
