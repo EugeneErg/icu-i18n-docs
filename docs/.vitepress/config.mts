@@ -23,6 +23,7 @@ export default defineConfig({
             { text: 'Translation providers', link: '/guide/providers' },
             { text: 'Machine translations and review', link: '/guide/review' },
             { text: 'Laravel', link: '/guide/laravel' },
+            { text: 'Symfony, CodeIgniter, Yii', link: '/guide/frameworks' },
           ],
         },
       ],

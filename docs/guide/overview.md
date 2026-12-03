@@ -28,8 +28,10 @@ A message is ICU MessageFormat:
 | You need | Package |
 |---|---|
 | The translator itself | [`icu-i18n-translator`](/packages/translator) |
-| Storage | your own repositories (seven small interfaces), or [Laravel](/guide/laravel) |
-| Providers | [language models](/packages/llm), [Claude](/packages/claude), [Google](/packages/google-informal), or your own `TranslatorInterface` |
+| Storage | [Doctrine DBAL](/packages/dbal), [Laravel](/guide/laravel), or your own repositories (seven small interfaces) |
+| Providers | [language models](/packages/llm), [Claude](/packages/claude), [DeepL](/packages/deepl), [Google Cloud](/packages/google-cloud), [Azure](/packages/azure), [Amazon](/packages/amazon), [LibreTranslate](/packages/libretranslate), or your own `TranslatorInterface` — see [Translation providers](/guide/providers) |
+| A framework | [Laravel](/guide/laravel), [Symfony, CodeIgniter, Yii](/guide/frameworks) |
+| Translation files kept in step | [`sync`](/packages/sync): any layout, any format |
 | File formats | [JSON](/packages/json), [PHP arrays](/packages/php-array), [YAML](/packages/yaml), [PO](/packages/po), [XLIFF](/packages/xliff), [String Catalogs](/packages/xcstrings), [Android](/packages/android) — see [Choosing a format](/guide/formats) |
 | Another message syntax | [Laravel `:name` and `a\|b`](/packages/laravel-syntax) |
 
