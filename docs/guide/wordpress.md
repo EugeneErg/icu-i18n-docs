@@ -13,7 +13,8 @@ wp icu-i18n sync wp-content/plugins/shop --locale=de_DE,fr_FR
 
 - **Without Composer:** the zip of the [latest release](https://github.com/EugeneErg/wordpress-icu-i18n-translator/releases/latest),
   uploaded in *Plugins → Add New*. It carries its libraries, renamed so that another plugin's copies of them never
-  meet these, and the five HTTP providers.
+  meet these, and the seven providers; it updates itself from the releases, under *Dashboard → Updates*, installing a
+  zip only when its SHA-256 is the digest GitHub published.
 - **With Composer:** `composer require eugene-erg/wordpress-icu-i18n-translator`.
 
 Activation makes the tables — on every site of a network when activated for it, and on sites made later;
@@ -22,17 +23,21 @@ MariaDB, as WordPress does.
 
 ## Providers
 
-Keys go into `wp-config.php`, out of the database:
+*Settings → ICU i18n Translator* (in the network admin when the plugin is active for a network): for each
+provider its keys, whether it is used and in what order, and *Save and try*, which translates "Hello" with what was
+saved. Keys are kept encrypted with the salts of `wp-config.php` and never shown again.
+
+Claude, any OpenAI-compatible model (OpenAI, OpenRouter, Ollama…), DeepL, Google Cloud, Azure, Amazon and
+LibreTranslate are there; requests go through the HTTP API of WordPress (the site's proxy and certificates). The
+same settings are constants of `wp-config.php`, which win and lock their fields — keys out of the database:
 
 ```php
 define('ICU_I18N_DEEPL_KEY', '…');
-define('ICU_I18N_LIBRETRANSLATE_URL', 'https://translate.example.org');
-define('ICU_I18N_PROVIDERS', 'deepl,libretranslate'); // optional: which ones, in this order
+define('ICU_I18N_PROVIDERS', 'llm,deepl'); // optional: which ones, in this order
 ```
 
-DeepL, Google Cloud, Azure, Amazon and LibreTranslate are set up so; requests go through the HTTP API of WordPress
-(the site's proxy and certificates). The `icu_i18n_translator_providers` filter gets them and can add any other —
-a [language model](/packages/llm), a provider of yours.
+The `icu_i18n_translator_providers` filter gets them and can add any other — a model through a command-line tool,
+a provider of yours.
 
 ## The files
 
