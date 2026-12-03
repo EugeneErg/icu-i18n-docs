@@ -9,7 +9,8 @@ composer require eugene-erg/icu-i18n-translator
 PHP 8.2+ with `ext-intl`. Add a [provider](/guide/providers) and the [formats](/guide/formats) of your files.
 
 On a framework, install its package instead: it brings the storage, the container binding and a command that
-translates the language files — [Laravel](/guide/laravel), [Symfony, CodeIgniter or Yii](/guide/frameworks).
+translates the language files — [Laravel](/guide/laravel), [Symfony, CodeIgniter or Yii](/guide/frameworks),
+[WordPress](/guide/wordpress).
 
 ## Try it in memory
 

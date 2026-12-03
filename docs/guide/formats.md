@@ -12,6 +12,8 @@ file into ICU messages and back. What differs is what a file can carry besides t
 | XLIFF 1.2, 2.0 | [xliff](/packages/xliff) | source and one translation | – | `<note>` | target and segment `state` | `<g>`, `<x/>`, `<ph>`, `<pc>`… | yes |
 | String Catalog | [xcstrings](/packages/xcstrings) | all | – | `comment` | `needs_review` | – | yes |
 | Android resources | [android](/packages/android) | one | – | – | – | `<b>`, `<a>`, `<xliff:g>`… | yes |
+| gettext MO | [mo](/packages/mo) | one | `msgctxt` | – | – | – | – |
+| WordPress `.l10n.php` | [l10n-php](/packages/l10n-php) | one | `msgctxt` | – | – | – | – |
 
 - **Context** tells apart the same text with different meanings ("Open" of a menu and of a status): they are
   translated separately.
@@ -21,6 +23,13 @@ file into ICU messages and back. What differs is what a file can carry besides t
 - **Inline markup** is kept: providers see only the words, and a translation with other tags is not taken.
 - **Updated in place**: `updateFile()` writes the texts into the file as it is — comments, order, states and
   what the translator does not store stay. A format without it is written anew by `getFile()`.
+
+## Compiled files: MO and `.l10n.php`
+
+What an application loads, not what a person edits: a PO file without its comments and flags (a `.l10n.php` file
+even without its plural texts). Keep the PO file as the one that is edited, and write these from it — with
+[`sync`](/packages/sync) they are *derived files*, written anew after their PO file and never read back. Machine
+translations go into them by default, so the application shows them before they are reviewed.
 
 ## Message syntax
 

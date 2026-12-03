@@ -15,6 +15,8 @@ export const groups = [
       { slug: 'php-array', repo: 'php-array-formatter-icu-i18n-translator', name: 'eugene-erg/php-array-formatter-icu-i18n-translator', summary: 'PHP arrays, as Laravel keeps lang/en/*.php; never executed.' },
       { slug: 'yaml', repo: 'yaml-formatter-icu-i18n-translator', name: 'eugene-erg/yaml-formatter-icu-i18n-translator', summary: 'YAML, as Symfony keeps translations/*.yaml.' },
       { slug: 'po', repo: 'po-formatter-icu-i18n-translator', name: 'eugene-erg/po-formatter-icu-i18n-translator', summary: 'gettext PO: Plural-Forms, msgctxt, extracted comments, fuzzy.' },
+      { slug: 'mo', repo: 'mo-formatter-icu-i18n-translator', name: 'eugene-erg/mo-formatter-icu-i18n-translator', summary: 'gettext MO, the compiled catalogs gettext, PHP and WordPress load.' },
+      { slug: 'l10n-php', repo: 'l10n-php-formatter-icu-i18n-translator', name: 'eugene-erg/l10n-php-formatter-icu-i18n-translator', summary: 'WordPress .l10n.php files, read without running them.' },
       { slug: 'xliff', repo: 'xliff-formatter-icu-i18n-translator', name: 'eugene-erg/xliff-formatter-icu-i18n-translator', summary: 'XLIFF 1.2 and 2.0: notes, states, inline markup.' },
       { slug: 'xcstrings', repo: 'xcstrings-formatter-icu-i18n-translator', name: 'eugene-erg/xcstrings-formatter-icu-i18n-translator', summary: 'Apple String Catalogs: every language in one file.' },
       { slug: 'android', repo: 'android-resources-formatter-icu-i18n-translator', name: 'eugene-erg/android-resources-formatter-icu-i18n-translator', summary: 'Android strings.xml: native printf resources or ICU strings.' },
@@ -37,6 +39,7 @@ export const groups = [
       { slug: 'amazon', repo: 'amazon-icu-i18n-translator', name: 'eugene-erg/amazon-icu-i18n-translator', summary: 'Amazon Translate, signed without the AWS SDK.' },
       { slug: 'libretranslate', repo: 'libretranslate-icu-i18n-translator', name: 'eugene-erg/libretranslate-icu-i18n-translator', summary: 'LibreTranslate: open source, on your own server.' },
       { slug: 'google-informal', repo: 'google-informal-icu-i18n-translator', name: 'eugene-erg/google-informal-icu-i18n-translator', summary: 'The free Google Translate endpoint, for development and drafts.' },
+      { slug: 'http-provider', repo: 'http-provider-icu-i18n-translator', name: 'eugene-erg/http-provider-icu-i18n-translator', summary: 'What the HTTP providers share, for a provider of yours: retries, errors, markup, batches.' },
     ],
   },
   {
@@ -51,6 +54,12 @@ export const groups = [
     packages: [
       { slug: 'laravel', repo: 'laravel-icu-i18n-translate', name: 'eugene-erg/laravel-icu-i18n-translate', summary: 'Eloquent storage, the container binding and php artisan i18n:sync.' },
       { slug: 'laravel-google-informal', repo: 'laravel-google-informal-icu-i18n-translate', name: 'eugene-erg/laravel-google-informal-icu-i18n-translate', summary: 'The Google provider registered in Laravel.' },
+    ],
+  },
+  {
+    title: 'WordPress',
+    packages: [
+      { slug: 'wordpress', repo: 'wordpress-icu-i18n-translator', name: 'eugene-erg/wordpress-icu-i18n-translator', summary: 'A plugin: wp icu-i18n sync translates a .pot into .po, .mo and .l10n.php; a zip for sites without Composer.' },
     ],
   },
   {

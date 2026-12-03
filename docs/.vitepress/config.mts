@@ -24,6 +24,7 @@ export default defineConfig({
             { text: 'Machine translations and review', link: '/guide/review' },
             { text: 'Laravel', link: '/guide/laravel' },
             { text: 'Symfony, CodeIgniter, Yii', link: '/guide/frameworks' },
+            { text: 'WordPress', link: '/guide/wordpress' },
           ],
         },
       ],
