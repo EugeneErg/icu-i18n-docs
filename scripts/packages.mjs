@@ -73,9 +73,10 @@ export const groups = [
   {
     title: 'Parsers',
     packages: [
-      { slug: 'icu-message-format-parser', repo: 'icu-message-format-parser', name: 'eugene-erg/icu-message-format-parser', summary: 'ICU MessageFormat parser and assembler.' },
+      { slug: 'icu-message-format-parser', repo: 'icu-message-format-parser', name: 'eugene-erg/icu-message-format-parser', summary: 'ICU MessageFormat parser (on peg-parser) and assembler.' },
       { slug: 'printf-format-parser', repo: 'printf-format-parser', name: 'eugene-erg/printf-format-parser', summary: 'printf formats of C, Java (Android) and Objective-C, and their ICU equivalents.' },
-      { slug: 'string-parser', repo: 'string-parser', name: 'eugene-erg/string-parser', summary: 'Splits a string into a tree of regions by a small grammar.' },
+      { slug: 'peg-parser', repo: 'peg-parser', name: 'eugene-erg/peg-parser', summary: 'Parsing expression grammars: a string into a tree of nodes and tokens, with the place and reason of an error.' },
+      { slug: 'string-parser', repo: 'string-parser', name: 'eugene-erg/string-parser', summary: 'Superseded by peg-parser. Splits a string into a tree of regions by start and end patterns.' },
     ],
   },
 ];
