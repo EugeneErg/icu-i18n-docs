@@ -44,6 +44,11 @@ bought); a language takes about one request per page, some 50. A run stopped by 
 on the branch, and the run of the next night goes on from there; closing and reopening the issue does the same at
 once. A language whose pull request was closed without merging is left alone until someone asks for it again.
 
+**Without anyone asking.** A night with nothing left unfinished and no language pull request waiting for its merge
+takes the next language of `i18n/queue.json` — the languages most people read, in order — that the site has not and
+that was not turned down. So the site grows by about a language a night, no faster than its pull requests are merged;
+reorder or edit the queue to choose which come first.
+
 Setup, once: an OpenRouter account and API key (no card), as the secret `OPENROUTER_API_KEY`; and "Allow GitHub
 Actions to create and approve pull requests" in Settings → Actions → General. The free models come and go: the
 variable `LLM_MODELS` (comma-separated ids) replaces the list in `bin/translate.php`. A pull request opened by a

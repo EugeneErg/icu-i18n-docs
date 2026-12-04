@@ -9,6 +9,9 @@
 #
 # The free tier answers 50 requests a day, about the pages of one language. A run stopped by it keeps what it has
 # translated on the branch, and the next one — every night, or the issue closed and reopened — goes on from there.
+#
+# Every night with nothing left unfinished and no language waiting for its merge, the run takes the next language
+# of i18n/queue.json — the languages most people read, in order — that the site has not, and was not turned down.
 name: Add a language
 
 on:
@@ -28,13 +31,15 @@ permissions:
   issues: write
 
 jobs:
-  # the languages to translate: the one of the issue form or the input, or every one left unfinished
+  # the languages to translate: the one of the issue form or the input; at night, every one left unfinished, or
+  # else the next of the queue
   ask:
     if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'language')
     runs-on: ubuntu-latest
     outputs:
       languages: ${{ steps.code.outputs.languages }}
     steps:
+      - uses: actions/checkout@v4
       - id: code
         env:
           INPUT: ${{ inputs.language }}
@@ -48,6 +53,14 @@ jobs:
             had=$(gh pr list --repo "$GITHUB_REPOSITORY" --state all --limit 1000 --json headRefName --jq '[.[].headRefName]')
             list=$(gh api "repos/$GITHUB_REPOSITORY/branches?per_page=100" --paginate --jq '.[].name' \
               | { grep '^language/' || true; } | jq -R . | jq -sc --argjson had "$had" '[.[] | select(. as $b | $had | index($b) | not) | {language: ltrimstr("language/"), issue: ""}]')
+            waiting=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json headRefName --jq '[.[].headRefName | select(startswith("language/"))] | length')
+            if [ "$list" = '[]' ] && [ "$waiting" = 0 ]; then
+              # one new language a night, as the free requests of a day go to one; none while one waits for its
+              # merge, so the pull requests come no faster than they are looked at
+              list=$(jq -c --argjson site "$(cat i18n/languages.json)" --argjson had "$had" \
+                '[.[] | select(. as $l | ($site | index($l) | not) and ($had | index("language/" + $l) | not))][:1] | map({language: ., issue: ""})' \
+                i18n/queue.json)
+            fi
           else
             if [ -n "$INPUT" ]; then code="$INPUT"; else
               # the answer of the form: the first line after its heading
