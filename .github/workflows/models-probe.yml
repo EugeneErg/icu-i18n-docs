@@ -20,6 +20,16 @@ jobs:
           extensions: intl, pdo_sqlite
           tools: composer
       - run: npm ci && composer install --no-interaction --no-progress && npm run readmes
+      - name: Raw answers
+        env:
+          T: ${{ github.token }}
+        run: |
+          U=https://models.github.ai/inference/chat/completions
+          curl -s -i "$U" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"model":"openai/gpt-4.1-mini","messages":[{"role":"user","content":"Translate to German: Hello"}]}' | grep -iE '^(HTTP|x-ratelimit|retry)|content' | head -20
+          echo; echo ----
+          curl -s "$U" -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"model":"openai/gpt-4.1-mini","temperature":0,"messages":[{"role":"user","content":"Translate to German, answer {\"t\": translation}: Hello"}],"response_format":{"type":"json_schema","json_schema":{"name":"x","strict":true,"schema":{"type":"object","properties":{"t":{"type":"string"}},"required":["t"],"additionalProperties":false}}}}' | head -c 1500
+          echo; echo ----
+          php -r 'require "vendor/autoload.php"; $f=new Nyholm\Psr7\Factory\Psr17Factory(); $h=new Symfony\Component\HttpClient\Psr18Client(); $t=new EugeneErg\LlmIcuI18nTranslator\LlmTranslator(new EugeneErg\LlmIcuI18nTranslator\Transport\OpenAiCompatible(new EugeneErg\LlmIcuI18nTranslator\Http\HttpJsonClient($h,$f,$f),"https://models.github.ai/inference","openai/gpt-4.1-mini",getenv("T"),["temperature"=>0])); try { var_dump($t->translate(["Hello world"],"en","de")); } catch (Throwable $e) { for(;$e;$e=$e->getPrevious()) echo get_class($e),": ",$e->getMessage(),"\n"; }'
       - name: Translate
         env:
           GITHUB_MODELS_TOKEN: ${{ github.token }}
