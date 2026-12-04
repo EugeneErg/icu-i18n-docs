@@ -21,7 +21,7 @@ let engine: Promise<Engine> | null = null
 
 const store = 'icu-i18n-docs'
 
-// the SQLite memory of translations, kept in IndexedDB
+// the files of the translator — the SQLite memory of translations and its cache — kept in IndexedDB
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(store, 1)
@@ -50,16 +50,21 @@ export function load(progress: Progress): Promise<Engine> {
   engine ??= (async () => {
     progress('runtime')
     const [{ loadWebRuntime }, { PHP }] = await Promise.all([import('@php-wasm/web'), import('@php-wasm/universal')])
-    const [runtime, phar, memory] = await Promise.all([
+    const [runtime, phar, memory, cache] = await Promise.all([
       loadWebRuntime('8.3', { extensions: ['intl'] }),
       fetch(withBase('/wasm/translator.phar')).then((response) => response.arrayBuffer()),
       keep('memory.sqlite'),
+      keep('cache.ser'),
     ])
     const php = new PHP(runtime)
     php.writeFile('/translator.phar', new Uint8Array(phar))
 
     if (memory !== null) {
       php.writeFile('/memory.sqlite', memory)
+    }
+
+    if (cache !== null) {
+      php.writeFile('/cache.ser', cache)
     }
 
     // an HTTP request of PHP, made by the browser: with the headers a page may send to another site without
@@ -101,7 +106,7 @@ export function load(progress: Progress): Promise<Engine> {
           // PHP's fatal error: php.run() rejects with it, older runtimes give it back as the result
           const result = await php.run({
             code: "<?php require 'phar:///translator.phar/translate.php';",
-            env: { ICU_PAGE: markdown, ICU_LOCALE: locale, ICU_MEMORY: '/memory.sqlite', ICU_NAME: name },
+            env: { ICU_PAGE: markdown, ICU_LOCALE: locale, ICU_MEMORY: '/memory.sqlite', ICU_CACHE: '/cache.ser', ICU_NAME: name },
           }).catch((error: unknown) => {
             throw new Error(short(error instanceof Error ? error.message : String(error)))
           })
@@ -111,6 +116,10 @@ export function load(progress: Progress): Promise<Engine> {
           }
 
           await keep('memory.sqlite', php.readFileAsBuffer('/memory.sqlite'))
+
+          if (php.fileExists('/cache.ser')) {
+            await keep('cache.ser', php.readFileAsBuffer('/cache.ser'))
+          }
 
           return result.text
         })

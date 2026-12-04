@@ -8,7 +8,8 @@ declare(strict_types=1);
  * thing the browser lends it is the network: an HTTP request goes to JavaScript's fetch() (JsHttpClient).
  *
  * Input, as environment variables: ICU_PAGE, the English Markdown of the page; ICU_NAME, its path; ICU_LOCALE, the
- * language; ICU_MEMORY, the SQLite file of the memory of translations, kept by the browser between visits.
+ * language; ICU_MEMORY, the SQLite file of the memory of translations, and ICU_CACHE, the file of the translator's
+ * cache — both kept by the browser between visits.
  * Output: the page in the language.
  */
 
@@ -61,37 +62,46 @@ final readonly class JsHttpClient implements ClientInterface
 }
 
 /**
- * The cache of one run: the languages Google knows.
+ * The cache of the translator — the languages Google knows — in a file the browser keeps between pages and visits,
+ * so that a page does not ask Google for them again: values with the time they expire, serialized.
  */
-final class ArrayCache implements CacheInterface
+final class FileCache implements CacheInterface
 {
-    /** @var array<string, mixed> */
+    /** @var array<string, array{mixed, int|null}> */
     private array $values = [];
+
+    public function __construct(private readonly string $path)
+    {
+        $content = is_file($path) ? file_get_contents($path) : false;
+        $values = $content === false || $content === '' ? [] : unserialize($content);
+        $this->values = is_array($values) ? $values : [];
+    }
 
     public function get(string $key, mixed $default = null): mixed
     {
-        return $this->values[$key] ?? $default;
+        return $this->has($key) ? $this->values[$key][0] : $default;
     }
 
     public function set(string $key, mixed $value, DateInterval|int|null $ttl = null): bool
     {
-        $this->values[$key] = $value;
+        $seconds = $ttl instanceof DateInterval ? (new DateTimeImmutable('@0'))->add($ttl)->getTimestamp() : $ttl;
+        $this->values[$key] = [$value, $seconds === null ? null : time() + $seconds];
 
-        return true;
+        return $this->save();
     }
 
     public function delete(string $key): bool
     {
         unset($this->values[$key]);
 
-        return true;
+        return $this->save();
     }
 
     public function clear(): bool
     {
         $this->values = [];
 
-        return true;
+        return $this->save();
     }
 
     public function getMultiple(iterable $keys, mixed $default = null): iterable
@@ -108,7 +118,7 @@ final class ArrayCache implements CacheInterface
     public function setMultiple(iterable $values, DateInterval|int|null $ttl = null): bool
     {
         foreach ($values as $key => $value) {
-            $this->set((string) $key, $value);
+            $this->set((string) $key, $value, $ttl);
         }
 
         return true;
@@ -125,7 +135,12 @@ final class ArrayCache implements CacheInterface
 
     public function has(string $key): bool
     {
-        return isset($this->values[$key]);
+        return isset($this->values[$key]) && ($this->values[$key][1] === null || $this->values[$key][1] > time());
+    }
+
+    private function save(): bool
+    {
+        return file_put_contents($this->path, serialize($this->values)) !== false;
     }
 }
 
@@ -133,6 +148,7 @@ $page = (string) getenv('ICU_PAGE');
 $locale = (string) getenv('ICU_LOCALE');
 $memory = (string) getenv('ICU_MEMORY');
 $name = (string) getenv('ICU_NAME');
+$cache = (string) getenv('ICU_CACHE');
 
 $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $memory]);
 $storage = new DbalStorage($connection);
@@ -140,7 +156,7 @@ $storage->schema()->install($connection);
 $factory = new Psr17Factory();
 
 $translator = $storage->translator(
-    providers: [new GoogleInformalTranslator(new Client(new PsrClient(new JsHttpClient($factory), $factory, $factory), 'https://translate.googleapis.com'), new Parser(), new ArrayCache())],
+    providers: [new GoogleInformalTranslator(new Client(new PsrClient(new JsHttpClient($factory), $factory, $factory), 'https://translate.googleapis.com'), new Parser(), new FileCache($cache))],
     formatters: ['markdown' => new MarkdownFormatter(
         frontmatter: ['hero.text', 'hero.tagline', 'hero.actions.*.text', 'features.*.title', 'features.*.details'],
         anchors: true,
