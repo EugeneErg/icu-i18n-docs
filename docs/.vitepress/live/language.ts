@@ -79,7 +79,7 @@ export function remember(): void {
     write(key, code)
 
     if (code !== null) {
-      recent.value = [code, ...recent.value.filter((other) => other !== code)].slice(0, 8)
+      recent.value = [code, ...recent.value.filter((other) => other !== code)]
       write(recentKey, JSON.stringify(recent.value))
     }
   }, { immediate: true })
