@@ -14,6 +14,10 @@ declare(strict_types=1);
  *
  * A text Google translated is fuzzy in the catalog, and its page says it is a machine translation; removing the
  * mark in Poedit, or on GitHub, makes the text a person's: it is never translated again.
+ *
+ * `--offline` translates nothing: a text the catalogs do not have stays in English. The build of the site uses
+ * it, as the free endpoint refuses GitHub's runners; the catalogs are kept up to date by running this script
+ * without it where Google answers, and committing them.
  */
 
 use Doctrine\DBAL\DriverManager;
@@ -22,6 +26,8 @@ use EugeneErg\GoogleInformalIcuI18nTranslator\Client\Client;
 use EugeneErg\GoogleInformalIcuI18nTranslator\Client\PsrClient;
 use EugeneErg\GoogleInformalIcuI18nTranslator\GoogleInformalTranslator;
 use EugeneErg\ICUMessageFormatParser\Parser;
+use EugeneErg\IcuI18nTranslator\TranslatorInterface;
+use EugeneErg\IcuI18nTranslator\ValueObjects\Translated;
 use EugeneErg\JsonFormatterIcuI18nTranslator\JsonFormatter;
 use EugeneErg\MarkdownFormatterIcuI18nTranslator\MarkdownFormatter;
 use EugeneErg\PoFormatterIcuI18nTranslator\PoFormatter;
@@ -44,6 +50,7 @@ $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' =
 $storage = new DbalStorage($connection);
 $storage->schema()->install($connection);
 
+$offline = in_array('--offline', $argv, true);
 $http = new Psr18Client();
 $google = new GoogleInformalTranslator(
     client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
@@ -60,8 +67,27 @@ $markdown = new MarkdownFormatter(
     machine: 'machineTranslated',
 );
 
+// offline, a text without translation is given back as it is: its page shows it in English, and as the catalogs
+// of this run are not kept, it is translated by the next run with Google
+$asIs = new class implements TranslatorInterface {
+    public function translate(array $pattern, string $fromLocale, string $toLocale, string|null $context = null): array
+    {
+        return $pattern;
+    }
+
+    public function translateWithDetect(array $pattern, string $toLocale, string|null $context = null): Translated
+    {
+        return new Translated('en', $pattern);
+    }
+
+    public function canTranslate(string $toLocale, string|null $fromLocale = null): bool
+    {
+        return true;
+    }
+};
+
 $translator = $storage->translator(
-    providers: [$google],
+    providers: [$offline ? $asIs : $google],
     formatters: ['markdown' => $markdown, 'po' => new PoFormatter(), 'json' => new JsonFormatter()],
 );
 

@@ -19,9 +19,12 @@ A text Google translated is `fuzzy` in its catalog, and its page shows a notice 
 to the catalog. **To correct a translation**, edit its `msgstr` in the catalog (Poedit, or "Edit this page" on the
 site) and remove the `fuzzy` mark: the text is then a person's and is never translated again.
 
-The Translate workflow brings the texts new on `main` or in a readme as a pull request every night; Deploy
-translates what is newer still for its build. A language is added to `i18n/languages.json` and `.gitignore`
-(`docs/{language}/`).
+The free endpoint refuses GitHub's runners (it answers "Too Many Requests" at once), so the build translates
+nothing: Deploy runs `php bin/translate.php --offline`, and a text the catalogs do not have stays in English on the
+site. To bring the catalogs up to date, run `php bin/translate.php` where Google answers — on your machine — and
+commit `i18n/` and `docs/.vitepress/locales/`. A paid provider with a key in the secrets would let a workflow do it.
+
+A language is added to `i18n/languages.json` and `.gitignore` (`docs/{language}/`).
 
 ```bash
 npm ci && composer install
