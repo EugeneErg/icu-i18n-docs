@@ -220,3 +220,17 @@ msgstr "Разбор грамматик выражений: строка в де
 #, fuzzy
 msgid "Superseded by peg-parser. Splits a string into a tree of regions by start and end patterns."
 msgstr "Заменен Peg-парсером. Разбивает строку на дерево регионов по шаблонам начала и конца."
+
+#. table cell
+#, fuzzy
+msgid "Markdown documents translated text by text over their source, as po4a does; this site in other languages."
+msgstr "Документы Markdown переводят текст за текстом поверх исходного кода, как это делает po4a; этот сайт на других языках."
+
+#. heading
+msgid "Integrations"
+msgstr "Интеграции"
+
+#. table cell
+#, fuzzy
+msgid "Validation messages of eugene-erg/assert in any language."
+msgstr "Сообщения проверки eugene-erg/assert на любом языке."
