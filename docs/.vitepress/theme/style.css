@@ -1,0 +1,4 @@
+/* the "…" menu of medium screens lists the languages too: the language menu of the nav bar has them all */
+.VPNavBarExtra .group.translations {
+  display: none;
+}
