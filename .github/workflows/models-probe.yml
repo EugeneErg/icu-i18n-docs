@@ -1,0 +1,34 @@
+# A one-off experiment, not to be merged: the site translated into one language with GitHub Models, as the
+# workflow "Add a language" does, without the pull request.
+name: Models probe
+on: pull_request
+permissions:
+  contents: read
+  models: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite
+          tools: composer
+      - run: npm ci && composer install --no-interaction --no-progress && npm run readmes
+      - name: Translate
+        env:
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+        run: time php bin/translate.php --language=de | tail -5
+      - run: |
+          cat i18n/languages.json; ls -R i18n/de | head; grep -c '^msgstr' -r i18n/de | head -3
+          grep -A3 'msgid "Getting started"' -r i18n/de | head -8
+          sed -n '1,60p' i18n/de/guide/getting-started.po
+      - uses: actions/upload-artifact@v4
+        with:
+          name: de
+          path: i18n/de
