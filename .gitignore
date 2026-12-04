@@ -9,3 +9,8 @@ composer.local.lock
 # the pages in other languages, one folder per language of i18n/languages.json: written from their catalogs
 # (i18n/) by bin/translate.php
 docs/ru/
+# made by the build: the English pages the browser translates, and the translator it runs (wasm/)
+docs/public/sources/
+docs/public/wasm/
+wasm/vendor/
+wasm/composer.lock

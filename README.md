@@ -26,9 +26,26 @@ commit `i18n/` and `docs/.vitepress/locales/`. A paid provider with a key in the
 
 A language is added to `i18n/languages.json` and `.gitignore` (`docs/{language}/`).
 
+### Any other language, in the browser
+
+The language button ("Any language") takes any language Google knows, by its name or code. A language of
+`i18n/languages.json` opens its pages; any other is translated page by page **in the visitor's browser, by the same
+translator**: PHP 8.3 compiled to WebAssembly ([php-wasm](https://github.com/WordPress/wordpress-playground), with
+`intl`) runs `wasm/translate.php` — core, Markdown formatter and the free Google endpoint, packed with its
+`vendor/` into `translator.phar` (`wasm/build.php`) — over the English page (`docs/public/sources/`, copied by
+`npm run sources`). The browser lends it only the network: PHP's HTTP requests go to `fetch()`.
+
+- The first page loads the runtime, about 20 MB (PHP, `intl`, ICU data); the browser caches it.
+- The memory of translations (SQLite) is kept in IndexedDB, and a translated page in `localStorage`: the next visit
+  shows it at once, and a text met before is not asked again.
+- Only PHP 8.3 is built in: the other versions of `@php-wasm/web` are left out (`docs/.vitepress/live/stub.ts`).
+- The page content is translated; the menus, the sidebar and the outline stay in English.
+
 ```bash
-npm ci && composer install
+npm ci && composer install && composer install --working-dir=wasm --no-dev
 npm run readmes        # READMES_FROM=<dir> for local clones
+npm run sources
 php bin/translate.php
+php -d phar.readonly=0 wasm/build.php
 npx vitepress dev docs
 ```

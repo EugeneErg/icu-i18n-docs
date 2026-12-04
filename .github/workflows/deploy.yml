@@ -38,7 +38,11 @@ jobs:
       - run: npm ci
       - run: composer install --no-interaction --no-progress
       - run: npm run readmes
+      - run: npm run sources
       - run: php bin/translate.php --offline
+      # the translator the browser runs for any other language: PHP compiled to WebAssembly, with this PHAR
+      - run: composer install --working-dir=wasm --no-dev --no-interaction --no-progress
+      - run: php -d phar.readonly=0 wasm/build.php
       - run: npx vitepress build docs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
