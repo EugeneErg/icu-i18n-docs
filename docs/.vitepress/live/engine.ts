@@ -10,6 +10,13 @@ export interface Engine {
   translate(markdown: string, locale: string, name: string): Promise<string>
 }
 
+// the message of a PHP error, without the trace and the markup around it
+function short(text: string): string {
+  const message = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+
+  return message.replace(/^.*?Uncaught (\w+\\)*\w+: /, '').replace(/ in phar:.*$/, '').slice(0, 300)
+}
+
 let engine: Promise<Engine> | null = null
 
 const store = 'icu-i18n-docs'
@@ -61,17 +68,29 @@ export function load(progress: Progress): Promise<Engine> {
       const request = JSON.parse(data) as { method: string, url: string, headers: Record<string, string>, body: string }
       const headers = Object.fromEntries(Object.entries(request.headers).filter(([name]) => ['accept', 'accept-language', 'content-type'].includes(name.toLowerCase())))
 
-      try {
-        const response = await fetch(request.url, {
-          method: request.method,
-          headers,
-          body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
-        })
+      // a refused request (Google's "too many requests" carries no CORS header, so the browser sees only a failure),
+      // a 429 and a 5xx pass with time: they are tried again after a pause, the last answer is PHP's
+      for (const pause of [1000, 3000, 0]) {
+        try {
+          const response = await fetch(request.url, {
+            method: request.method,
+            headers,
+            body: request.method === 'GET' || request.method === 'HEAD' ? undefined : request.body,
+          })
 
-        return JSON.stringify({ status: response.status, body: await response.text() })
-      } catch (error) {
-        return JSON.stringify({ status: 0, body: error instanceof Error ? error.message : String(error) })
+          if (pause === 0 || (response.status !== 429 && response.status < 500)) {
+            return JSON.stringify({ status: response.status, body: await response.text() })
+          }
+        } catch (error) {
+          if (pause === 0) {
+            return JSON.stringify({ status: 0, body: error instanceof Error ? error.message : String(error) })
+          }
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, pause))
       }
+
+      return JSON.stringify({ status: 0, body: 'unreachable' })
     })
 
     let queue: Promise<unknown> = Promise.resolve()
@@ -79,16 +98,16 @@ export function load(progress: Progress): Promise<Engine> {
     return {
       translate(markdown: string, locale: string, name: string): Promise<string> {
         const run = queue.then(async () => {
+          // PHP's fatal error: php.run() rejects with it, older runtimes give it back as the result
           const result = await php.run({
             code: "<?php require 'phar:///translator.phar/translate.php';",
             env: { ICU_PAGE: markdown, ICU_LOCALE: locale, ICU_MEMORY: '/memory.sqlite', ICU_NAME: name },
+          }).catch((error: unknown) => {
+            throw new Error(short(error instanceof Error ? error.message : String(error)))
           })
 
           if (result.errors !== '' || result.exitCode !== 0) {
-            // the message of PHP's error, without its trace
-            const message = (result.errors || result.text).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-
-            throw new Error(message.replace(/^.*?Uncaught /, '').replace(/ in phar:.*$/, '').slice(0, 300))
+            throw new Error(short(result.errors || result.text))
           }
 
           await keep('memory.sqlite', php.readFileAsBuffer('/memory.sqlite'))
