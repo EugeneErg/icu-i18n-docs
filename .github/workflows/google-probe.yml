@@ -1,0 +1,27 @@
+# A one-off experiment, not to be merged: does the free Google endpoint refuse GitHub's runners whatever the
+# headers, or only requests that do not look like a browser's?
+name: Google probe
+on: pull_request
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          U='https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=de&dt=t'
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+          probe() { # name, curl options...
+            name=$1; shift
+            codes=""
+            for i in 1 2 3 4 5; do
+              codes="$codes $(curl -s -o /tmp/out -w '%{http_code}' "$@" --data-urlencode "q=Hello world number $i" "$U")"
+              sleep 1
+            done
+            echo "$name:$codes — $(head -c 120 /tmp/out)"
+          }
+          probe "no user agent (as PHP)" -A '' -H 'Accept: application/json'
+          probe "curl agent" -H 'Accept: application/json'
+          probe "browser agent" -A "$UA" -H 'Accept: application/json'
+          probe "browser, all headers" -A "$UA" -H 'Accept: */*' -H 'Accept-Language: en-US,en;q=0.9' -H 'Origin: https://eugeneerg.github.io' -H 'Referer: https://eugeneerg.github.io/' -H 'Sec-Fetch-Mode: cors' -H 'Sec-Fetch-Site: cross-site'
+          probe "client=dict-chrome-ex" -A "$UA" -H 'Accept: application/json' --url "${U/gtx/dict-chrome-ex}"
+          echo "IP: $(curl -s https://api.ipify.org)"
