@@ -71,6 +71,12 @@ export const groups = [
     ],
   },
   {
+    title: 'Integrations',
+    packages: [
+      { slug: 'assert', repo: 'assert-icu-i18n-translator', name: 'eugene-erg/assert-icu-i18n-translator', summary: 'Validation messages of eugene-erg/assert in any language.' },
+    ],
+  },
+  {
     title: 'Parsers',
     packages: [
       { slug: 'icu-message-format-parser', repo: 'icu-message-format-parser', name: 'eugene-erg/icu-message-format-parser', summary: 'ICU MessageFormat parser (on peg-parser) and assembler.' },
