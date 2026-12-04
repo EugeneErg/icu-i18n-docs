@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type DefaultTheme, type LocaleSpecificConfig } from 'vitepress'
 import { groups } from '../../scripts/packages.mjs'
 import { productsFooter, productsNav } from '../../scripts/products.mjs'
@@ -101,10 +102,22 @@ for (const language of languages) {
   }
 }
 
+// the PHP versions of @php-wasm/web the site does not load: without them in the build it ships PHP 8.3 alone
+const stub = fileURLToPath(new URL('./live/stub.ts', import.meta.url))
+const otherPhp = ['5-2', '7-4', '8-0', '8-1', '8-2', '8-4', '8-5'].map((version) => ({ find: `@php-wasm/web-${version}`, replacement: stub }))
+
 export default defineConfig({
   title: 'ICU i18n translator',
+  vite: {
+    resolve: { alias: otherPhp },
+    // the runtime, its intl extension and ICU data are files the browser fetches when a page is translated
+    assetsInclude: ['**/*.wasm', '**/*.so', '**/*.dat'],
+    optimizeDeps: { exclude: ['@php-wasm/web', '@php-wasm/universal'] },
+  },
   description: words('en').description,
   base: '/icu-i18n-docs/',
+  // the English pages copied for the browser to translate are files, not pages
+  srcExclude: ['public/**'],
   cleanUrls: true,
   lastUpdated: true,
   locales,
