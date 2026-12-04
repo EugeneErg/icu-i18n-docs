@@ -22,26 +22,65 @@ export function name(code: string): string {
   }
 }
 
-const key = 'icu-i18n-docs.language'
-
-function stored(): string | null {
+// the name of a language in that language, as the menu lists the languages the site is translated into
+export function own(code: string): string {
   try {
-    return typeof localStorage === 'undefined' ? null : localStorage.getItem(key)
+    const text = new Intl.DisplayNames([code.replace(/^iw$/, 'he').replace(/^jw$/, 'jv')], { type: 'language' }).of(code.replace(/^iw$/, 'he').replace(/^jw$/, 'jv')) ?? code
+
+    return text.charAt(0).toLocaleUpperCase(code) + text.slice(1)
+  } catch {
+    return code
+  }
+}
+
+const key = 'icu-i18n-docs.language'
+const recentKey = 'icu-i18n-docs.languages'
+
+function read(name: string): string | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage.getItem(name)
   } catch {
     return null
+  }
+}
+
+function write(name: string, value: string | null): void {
+  try {
+    value === null ? localStorage.removeItem(name) : localStorage.setItem(name, value)
+  } catch {
+    // a browser that keeps nothing: the choice lasts for the visit
   }
 }
 
 // the language the visitor chose for the pages without a translation of their own; null for English
 export const language = ref<string | null>(null)
 
+// the languages this browser has had pages translated into, the last chosen first
+export const recent = ref<string[]>([])
+
+let remembered = false
+
 export function remember(): void {
-  language.value = stored()
+  if (remembered) {
+    return
+  }
+
+  remembered = true
+  language.value = read(key)
+
+  try {
+    const list: unknown = JSON.parse(read(recentKey) ?? '[]')
+    recent.value = Array.isArray(list) ? list.filter((code): code is string => typeof code === 'string') : []
+  } catch {
+    recent.value = []
+  }
+
   watch(language, (code) => {
-    try {
-      code === null ? localStorage.removeItem(key) : localStorage.setItem(key, code)
-    } catch {
-      // a browser that keeps nothing: the choice lasts for the visit
+    write(key, code)
+
+    if (code !== null) {
+      recent.value = [code, ...recent.value.filter((other) => other !== code)].slice(0, 8)
+      write(recentKey, JSON.stringify(recent.value))
     }
-  })
+  }, { immediate: true })
 }

@@ -28,8 +28,10 @@ A language is added to `i18n/languages.json` and `.gitignore` (`docs/{language}/
 
 ### Any other language, in the browser
 
-The language button ("Any language") takes any language Google knows, by its name or code. A language of
-`i18n/languages.json` opens its pages; any other is translated page by page **in the visitor's browser, by the same
+One language menu (`LanguageMenu.vue`, `LanguageScreen.vue` on small screens — in place of the theme's own, by the
+aliases in `config.mts`) lists the languages the site is translated into, those translated in this browser before,
+and takes any other language Google knows, by its name or code. A language of `i18n/languages.json` opens its pages;
+any other is translated page by page **in the visitor's browser, by the same
 translator**: PHP 8.3 compiled to WebAssembly ([php-wasm](https://github.com/WordPress/wordpress-playground), with
 `intl`) runs `wasm/translate.php` — core, Markdown formatter and the free Google endpoint, packed with its
 `vendor/` into `translator.phar` (`wasm/build.php`) — over the English page (`docs/public/sources/`, copied by
