@@ -14,6 +14,7 @@ type Words = {
   groups: Record<string, string>
   footer: Record<'license' | 'also', string>
   machine: Record<'notice' | 'original' | 'correct', string>
+  language: Record<'ready' | 'browser' | 'other' | 'placeholder' | 'translate', string>
   labels: Record<string, string>
 }
 
@@ -31,7 +32,7 @@ function words(language: string): Words {
 }
 
 // the theme of a language: its links lead to its pages
-function theme(t: Words, prefix: string): DefaultTheme.Config & { machine: Words['machine'] } {
+function theme(t: Words, prefix: string): DefaultTheme.Config & { machine: Words['machine'], languageMenu: Words['language'] } {
   const guide = (page: string) => ({ text: t.guide[page] ?? page, link: `${prefix}/guide/${page}` })
 
   return {
@@ -61,6 +62,7 @@ function theme(t: Words, prefix: string): DefaultTheme.Config & { machine: Words
         : ({ filePath }) => `https://github.com/EugeneErg/icu-i18n-docs/edit/main/i18n/${filePath.replace(/\.md$/, '.po')}`,
     },
     machine: t.machine,
+    languageMenu: t.language,
     outline: { label: t.labels.outline },
     docFooter: { prev: t.labels.previous, next: t.labels.next },
     lastUpdated: { text: t.labels.lastUpdated },
@@ -105,11 +107,16 @@ for (const language of languages) {
 // the PHP versions of @php-wasm/web the site does not load: without them in the build it ships PHP 8.3 alone
 const stub = fileURLToPath(new URL('./live/stub.ts', import.meta.url))
 const otherPhp = ['5-2', '7-4', '8-0', '8-1', '8-2', '8-4', '8-5'].map((version) => ({ find: `@php-wasm/web-${version}`, replacement: stub }))
+// one language menu, for the translations of the site and any other language, in place of the theme's own
+const menus = [
+  { find: /^.*\/VPNavBarTranslations\.vue$/, replacement: fileURLToPath(new URL('./theme/LanguageMenu.vue', import.meta.url)) },
+  { find: /^.*\/VPNavScreenTranslations\.vue$/, replacement: fileURLToPath(new URL('./theme/LanguageScreen.vue', import.meta.url)) },
+]
 
 export default defineConfig({
   title: 'ICU i18n translator',
   vite: {
-    resolve: { alias: otherPhp },
+    resolve: { alias: [...otherPhp, ...menus] },
     // the runtime, its intl extension and ICU data are files the browser fetches when a page is translated
     assetsInclude: ['**/*.wasm', '**/*.so', '**/*.dat'],
     optimizeDeps: { exclude: ['@php-wasm/web', '@php-wasm/universal'] },

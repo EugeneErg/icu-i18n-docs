@@ -51,5 +51,12 @@
         "noResults": "No results for",
         "reset": "Reset search",
         "close": "Close search"
+    },
+    "language": {
+        "ready": "Translated",
+        "browser": "Translated in your browser",
+        "other": "Another language",
+        "placeholder": "Name or code of a language",
+        "translate": "Translate"
     }
 }
