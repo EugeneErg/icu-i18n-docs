@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Translates the site into the languages of i18n/languages.json with the translator itself — the free Google
- * endpoint as the provider — as a demonstration of it:
+ * Translates the site into the languages of i18n/languages.json with the translator itself, as a demonstration of
+ * it. The provider is Azure AI Translator when AZURE_TRANSLATOR_KEY is set (and AZURE_TRANSLATOR_REGION for a
+ * regional resource) — as on GitHub's runners, which the free Google endpoint refuses — and that endpoint
+ * otherwise:
  *
  * - every page (docs/index.md, docs/guide/*.md, docs/packages/*.md made by `npm run readmes`) has a PO catalog
  *   per language, i18n/{locale}/…/{page}.po: the memory of its translations, and where a person corrects them;
@@ -12,19 +14,25 @@ declare(strict_types=1);
  *   the catalog every time (not kept in git);
  * - the words of the theme (menus, the notice of a machine translation) are docs/.vitepress/locales/{locale}.json.
  *
- * A text Google translated is fuzzy in the catalog, and its page says it is a machine translation; removing the
+ * A text a provider translated is fuzzy in the catalog, and its page says it is a machine translation; removing the
  * mark in Poedit, or on GitHub, makes the text a person's: it is never translated again.
  *
  * `--offline` translates nothing: a text the catalogs do not have stays in English. The build of the site uses
- * it, as the free endpoint refuses GitHub's runners; the catalogs are kept up to date by running this script
- * without it where Google answers, and committing them.
+ * it: the catalogs in git are the translations, made once — by this script where Google answers, or by the
+ * workflow "Add a language" with Azure — and committed.
+ *
+ * `--language=de` adds a language to i18n/languages.json, if it is not there, and translates the site into it
+ * alone. A language no provider translates into is refused, and nothing is written.
  */
 
 use Doctrine\DBAL\DriverManager;
+use EugeneErg\AzureIcuI18nTranslator\AzureTranslator;
+use EugeneErg\AzureIcuI18nTranslator\Client\AzureClient;
 use EugeneErg\DbalIcuI18nTranslator\DbalStorage;
 use EugeneErg\GoogleInformalIcuI18nTranslator\Client\Client;
 use EugeneErg\GoogleInformalIcuI18nTranslator\Client\PsrClient;
 use EugeneErg\GoogleInformalIcuI18nTranslator\GoogleInformalTranslator;
+use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\ICUMessageFormatParser\Parser;
 use EugeneErg\IcuI18nTranslator\TranslatorInterface;
 use EugeneErg\IcuI18nTranslator\ValueObjects\Translated;
@@ -37,6 +45,7 @@ use EugeneErg\SyncIcuI18nTranslator\FilePattern;
 use EugeneErg\SyncIcuI18nTranslator\SyncAction;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Psr16Cache;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use Symfony\Component\HttpClient\Psr18Client;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -51,12 +60,41 @@ $storage = new DbalStorage($connection);
 $storage->schema()->install($connection);
 
 $offline = in_array('--offline', $argv, true);
+$only = null;
+
+foreach ($argv as $argument) {
+    if (str_starts_with($argument, '--language=')) {
+        $only = substr($argument, strlen('--language='));
+
+        // a code as the site's locales are named: de, pt-BR, zh-CN
+        if (preg_match('/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $only) !== 1 || $only === 'en') {
+            fwrite(STDERR, "Not a language code: {$only}\n");
+            exit(2);
+        }
+    }
+}
+
 $http = new Psr18Client();
-$google = new GoogleInformalTranslator(
-    client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
-    parser: new Parser(),
-    cache: new Psr16Cache(new ArrayAdapter()),
-);
+$key = (string) getenv('AZURE_TRANSLATOR_KEY');
+$region = (string) getenv('AZURE_TRANSLATOR_REGION');
+$factory = new Psr17Factory();
+$provider = $key !== ''
+    ? new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region))
+    : new GoogleInformalTranslator(
+        client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
+        parser: new Parser(),
+        cache: new Psr16Cache(new ArrayAdapter()),
+    );
+
+if ($only !== null && $offline) {
+    fwrite(STDERR, "--language translates: it cannot be --offline\n");
+    exit(2);
+}
+
+if ($only !== null && !$provider->canTranslate(str_replace('-', '_', $only), 'en')) {
+    fwrite(STDERR, "No provider translates into {$only}\n");
+    exit(3);
+}
 
 $markdown = new MarkdownFormatter(
     frontmatter: ['hero.text', 'hero.tagline', 'hero.actions.*.text', 'features.*.title', 'features.*.details'],
@@ -67,8 +105,8 @@ $markdown = new MarkdownFormatter(
     machine: 'machineTranslated',
 );
 
-// offline, a text without translation is given back as it is: its page shows it in English, and as the catalogs
-// of this run are not kept, it is translated by the next run with Google
+// offline, a text without translation is given back as it is: its page shows it in English until a run with a
+// provider translates it into the catalogs
 $asIs = new class implements TranslatorInterface {
     public function translate(array $pattern, string $fromLocale, string $toLocale, string|null $context = null): array
     {
@@ -87,7 +125,7 @@ $asIs = new class implements TranslatorInterface {
 };
 
 $translator = $storage->translator(
-    providers: [$offline ? $asIs : $google],
+    providers: [$offline ? $asIs : $provider],
     formatters: ['markdown' => $markdown, 'po' => new PoFormatter(), 'json' => new JsonFormatter()],
 );
 
@@ -108,8 +146,16 @@ $sync = new CatalogSync($translator, $root . '/', [
     new FilePattern('docs/.vitepress/locales/{locale}.json', 'json', 'theme'),
 ]);
 
-foreach ($sync->sync('en', $languages) as $file) {
+foreach ($sync->sync('en', $only === null ? $languages : [$only]) as $file) {
     if ($file->action !== SyncAction::Unchanged) {
         printf("%-8s %s\n", strtolower($file->action->name), substr($file->path, strlen($root) + 1));
     }
+}
+
+// the language is the site's once its catalogs are written
+if ($only !== null && !in_array($only, $languages, true)) {
+    $languages[] = $only;
+    file_put_contents($root . '/i18n/languages.json', json_encode($languages, JSON_THROW_ON_ERROR) . "\n");
+    // the pages of the language are written from its catalogs by every build, not kept in git
+    file_put_contents($root . '/.gitignore', "docs/{$only}/\n", FILE_APPEND);
 }

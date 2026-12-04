@@ -7,6 +7,7 @@
     "php": "^8.3",
     "ext-intl": "*",
     "ext-pdo_sqlite": "*",
+    "eugene-erg/azure-icu-i18n-translator": "^2.0",
     "eugene-erg/dbal-icu-i18n-translator": "^1.2",
     "eugene-erg/google-informal-icu-i18n-translator": "^3.0",
     "eugene-erg/icu-i18n-translator": "^4.6.1",

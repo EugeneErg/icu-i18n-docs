@@ -1,0 +1,135 @@
+# Adds a language to the site: the catalogs of every page in it, translated by the site's own translator with
+# Azure AI Translator (secrets AZURE_TRANSLATOR_KEY and, for a regional resource, AZURE_TRANSLATOR_REGION), in a
+# pull request. Asked for by an issue of the form "Add a language" or by hand.
+#
+# A language is translated once, however many people ask for it: a run claims it first by creating its branch,
+# language/<code>, which GitHub lets only one push do. A run that finds the language on the site, or its branch
+# claimed by another request, links the request to it and translates nothing. A failed run gives the branch back.
+name: Add a language
+
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_dispatch:
+    inputs:
+      language:
+        description: Language code (de, fr, ja, pt-BR, zh-CN)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  # the code asked for, from the issue form or the input
+  ask:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'language')
+    runs-on: ubuntu-latest
+    outputs:
+      language: ${{ steps.code.outputs.language }}
+    steps:
+      - id: code
+        env:
+          INPUT: ${{ inputs.language }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          if [ -n "$INPUT" ]; then code="$INPUT"; else
+            # the answer of the form: the first line after its heading
+            code=$(printf '%s\n' "$BODY" | awk '/^### Language code/{found=1; next} found && NF {print; exit}')
+          fi
+          code=$(printf '%s' "$code" | tr -d '[:space:]`')
+          echo "language=$code" >> "$GITHUB_OUTPUT"
+
+  add:
+    needs: ask
+    runs-on: ubuntu-latest
+    env:
+      LANGUAGE: ${{ needs.ask.outputs.language }}
+      ISSUE: ${{ github.event.issue.number }}
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: language/${{ needs.ask.outputs.language }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is it there already? If not, claim it
+        id: there
+        env:
+          RUN: ${{ github.run_id }}
+        run: |
+          answer() { # a comment on the issue and its closing, when the run comes from one
+            if [ -n "$ISSUE" ]; then
+              gh issue comment "$ISSUE" --body "$1"
+              gh issue close "$ISSUE" --reason "$2"
+            fi
+            echo "$1"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          }
+          claim() { # the branch of the language, created by this run alone: a push that creates it fails if it is there
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898299+github-actions[bot]@users.noreply.github.com'
+            git commit -q --allow-empty -m "Claim the language $LANGUAGE: run $RUN${ISSUE:+, issue #$ISSUE}"
+            git push -q origin "HEAD:refs/heads/$BRANCH"
+          }
+          if ! printf '%s' "$LANGUAGE" | grep -Eq '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$' || [ "$LANGUAGE" = en ]; then
+            answer "\`$LANGUAGE\` is not a language code the site can take: two or three letters, with a region or a script after a hyphen — \`de\`, \`pt-BR\`, \`zh-CN\`." "not planned"
+          elif jq -e --arg l "$LANGUAGE" 'index($l) != null' i18n/languages.json > /dev/null; then
+            answer "The site is translated into \`$LANGUAGE\` already: https://eugeneerg.github.io/icu-i18n-docs/$LANGUAGE/" completed
+          elif ! claim; then
+            pr=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')
+            message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .commit.message)
+            run=$(printf '%s' "$message" | sed -n 's/.*: run \([0-9]*\).*/\1/p')
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq .status 2>/dev/null || echo completed)
+            if [ -n "$pr" ]; then
+              answer "\`$LANGUAGE\` is being added already: $pr" completed
+            elif [ "$status" != completed ]; then
+              answer "\`$LANGUAGE\` is being translated already: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run" completed
+            else
+              # a branch left by a pull request closed without merging: the language is free again
+              git push -q origin --delete "$BRANCH"
+              claim
+            fi
+          fi
+
+      - if: steps.there.outputs.done != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.there.outputs.done != 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite
+          tools: composer
+      - if: steps.there.outputs.done != 'true'
+        run: npm ci && composer install --no-interaction --no-progress && npm run readmes
+
+      - name: Translate
+        if: steps.there.outputs.done != 'true'
+        env:
+          AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
+          AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+        run: php bin/translate.php --language="$LANGUAGE"
+
+      - name: Open the pull request
+        if: steps.there.outputs.done != 'true'
+        run: |
+          git add i18n .gitignore docs/.vitepress/locales
+          git commit -q -m "Add the language $LANGUAGE, translated by Azure AI Translator"
+          git push -q origin "HEAD:refs/heads/$BRANCH"
+          closes=""; [ -n "$ISSUE" ] && closes="Closes #$ISSUE"
+          pr=$(gh pr create --head "$BRANCH" --title "Add the language $LANGUAGE" --body "The site in \`$LANGUAGE\`: the catalogs of its pages and the words of its theme, translated by the site's own translator with Azure AI Translator. Every text is a machine translation, marked fuzzy in its catalog, and its pages say so; a person corrects it in the \`.po\` files.
+
+          $closes")
+          if [ -n "$ISSUE" ]; then gh issue comment "$ISSUE" --body "Translated: $pr"; fi
+
+      # the branch given back, so that the language can be asked for again
+      - name: Give the language back
+        if: failure() && steps.there.outputs.done != 'true'
+        run: |
+          message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .commit.message 2>/dev/null || true)
+          case "$message" in *": run ${{ github.run_id }}"*) git push -q origin --delete "$BRANCH" ;; esac
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --body "The translation into \`$LANGUAGE\` failed — see $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/${{ github.run_id }}. Closing and reopening the issue tries again."
+          fi

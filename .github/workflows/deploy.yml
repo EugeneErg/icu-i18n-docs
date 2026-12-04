@@ -1,7 +1,7 @@
 # Builds the site and publishes it to GitHub Pages: on every push to main, by hand, and every
 # night, so the package pages follow the readmes of their repositories. The pages in other languages are
-# written from their catalogs (i18n/) with the translator itself, offline: the free Google endpoint refuses
-# GitHub's runners, so a text the catalogs do not have yet stays in English until they are brought up to date.
+# written from their catalogs (i18n/) with the translator itself, offline: the catalogs in git are the
+# translations, made once (see language.yml), and a text they do not have yet stays in English.
 name: Deploy
 
 on:
