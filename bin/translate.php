@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 /**
  * Translates the site into the languages of i18n/languages.json with the translator itself, as a demonstration of
- * it. The provider is Azure AI Translator when AZURE_TRANSLATOR_KEY is set (and AZURE_TRANSLATOR_REGION for a
- * regional resource) — as on GitHub's runners, which the free Google endpoint refuses — and that endpoint
- * otherwise:
+ * it. The provider is, the first that is set up:
+ *
+ * - Azure AI Translator: AZURE_TRANSLATOR_KEY (and AZURE_TRANSLATOR_REGION for a regional resource);
+ * - a language model behind an OpenAI-compatible API: LLM_API_KEY, with LLM_BASE_URL and LLM_MODELS — by default
+ *   the free models of OpenRouter (50 requests a day without paid credits), each tried in turn when one is busy
+ *   or gone. What the workflow "Add a language" uses, as the free Google endpoint refuses GitHub's runners;
+ * - the free Google endpoint.
+ *
  *
  * - every page (docs/index.md, docs/guide/*.md, docs/packages/*.md made by `npm run readmes`) has a PO catalog
  *   per language, i18n/{locale}/…/{page}.po: the memory of its translations, and where a person corrects them;
@@ -37,6 +42,11 @@ use EugeneErg\ICUMessageFormatParser\Parser;
 use EugeneErg\IcuI18nTranslator\TranslatorInterface;
 use EugeneErg\IcuI18nTranslator\ValueObjects\Translated;
 use EugeneErg\JsonFormatterIcuI18nTranslator\JsonFormatter;
+use EugeneErg\LlmIcuI18nTranslator\Completion\PromptedJson;
+use EugeneErg\LlmIcuI18nTranslator\Http\HttpJsonClient as LlmHttpClient;
+use EugeneErg\LlmIcuI18nTranslator\Http\RetryPolicy;
+use EugeneErg\LlmIcuI18nTranslator\LlmTranslator;
+use EugeneErg\LlmIcuI18nTranslator\Transport\OpenAiCompatible;
 use EugeneErg\MarkdownFormatterIcuI18nTranslator\MarkdownFormatter;
 use EugeneErg\PoFormatterIcuI18nTranslator\PoFormatter;
 use EugeneErg\SyncIcuI18nTranslator\CatalogSync;
@@ -78,13 +88,41 @@ $http = new Psr18Client();
 $key = (string) getenv('AZURE_TRANSLATOR_KEY');
 $region = (string) getenv('AZURE_TRANSLATOR_REGION');
 $factory = new Psr17Factory();
-$provider = $key !== ''
-    ? new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region))
-    : new GoogleInformalTranslator(
+$llmKey = (string) getenv('LLM_API_KEY');
+$llmUrl = (string) getenv('LLM_BASE_URL');
+// free models of OpenRouter, the first that answers; they come and go, so the list is a setting
+$llmModels = array_values(array_filter(array_map(trim(...), explode(',', (string) getenv('LLM_MODELS')))));
+$llmModels = $llmModels !== [] ? $llmModels : [
+    'google/gemma-4-31b-it:free',
+    'nvidia/nemotron-3.5-super-vl:free',
+    'google/gemma-4-26b-a4b-it:free',
+];
+$openRouter = $llmUrl === '' || str_contains($llmUrl, 'openrouter.ai');
+$provider = match (true) {
+    $key !== '' => new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region)),
+    $llmKey !== '' => new LlmTranslator(
+        // the JSON schema in the prompt: free models do not all take a schema of the answer
+        new PromptedJson(new OpenAiCompatible(
+            // the free tier answers 20 requests a minute: a refused one waits for the time it is given
+            new LlmHttpClient($http, $factory, $factory, new RetryPolicy(maxAttempts: 6, maxDelaySeconds: 60.0)),
+            $llmUrl === '' ? 'https://openrouter.ai/api/v1' : $llmUrl,
+            $llmModels[0],
+            $llmKey,
+            // OpenRouter tries the next model of the list when one is down or busy
+            ['temperature' => 0] + ($openRouter && count($llmModels) > 1 ? ['models' => $llmModels] : []),
+        )),
+        instructions: 'The texts are the documentation of a PHP library. Keep code, class, function, package and '
+            . 'file names, commands and the names ICU, PHP, Composer, GitHub as they are.',
+        // fewer, larger requests: the free tier counts requests a day, not tokens
+        maxBatchTexts: 100,
+        maxBatchCharacters: 12000,
+    ),
+    default => new GoogleInformalTranslator(
         client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
         parser: new Parser(),
         cache: new Psr16Cache(new ArrayAdapter()),
-    );
+    ),
+};
 
 if ($only !== null && $offline) {
     fwrite(STDERR, "--language translates: it cannot be --offline\n");
