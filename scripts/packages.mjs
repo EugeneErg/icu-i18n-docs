@@ -19,6 +19,7 @@ export const groups = [
       { slug: 'l10n-php', repo: 'l10n-php-formatter-icu-i18n-translator', name: 'eugene-erg/l10n-php-formatter-icu-i18n-translator', summary: 'WordPress .l10n.php files, read without running them.' },
       { slug: 'xliff', repo: 'xliff-formatter-icu-i18n-translator', name: 'eugene-erg/xliff-formatter-icu-i18n-translator', summary: 'XLIFF 1.2 and 2.0: notes, states, inline markup.' },
       { slug: 'xcstrings', repo: 'xcstrings-formatter-icu-i18n-translator', name: 'eugene-erg/xcstrings-formatter-icu-i18n-translator', summary: 'Apple String Catalogs: every language in one file.' },
+      { slug: 'markdown', repo: 'markdown-formatter-icu-i18n-translator', name: 'eugene-erg/markdown-formatter-icu-i18n-translator', summary: 'Markdown documents translated text by text over their source, as po4a does; this site in other languages.' },
       { slug: 'android', repo: 'android-resources-formatter-icu-i18n-translator', name: 'eugene-erg/android-resources-formatter-icu-i18n-translator', summary: 'Android strings.xml: native printf resources or ICU strings.' },
     ],
   },

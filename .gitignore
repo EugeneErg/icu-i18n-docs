@@ -2,3 +2,10 @@ node_modules/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 docs/packages/
+vendor/
+composer.lock
+composer.local.json
+composer.local.lock
+# the pages in other languages, one folder per language of i18n/languages.json: written from their catalogs
+# (i18n/) by bin/translate.php
+docs/ru/

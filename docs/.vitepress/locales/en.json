@@ -1,0 +1,55 @@
+{
+    "description": "Machine translation of ICU MessageFormat for PHP: plurals, selects, files of every format, translation memory.",
+    "nav": {
+        "guide": "Guide",
+        "packages": "Packages",
+        "products": "Products"
+    },
+    "guide": {
+        "overview": "Overview",
+        "getting-started": "Getting started",
+        "formats": "Choosing a format",
+        "providers": "Translation providers",
+        "review": "Machine translations and review",
+        "laravel": "Laravel",
+        "frameworks": "Symfony, CodeIgniter, Yii",
+        "wordpress": "WordPress"
+    },
+    "groups": {
+        "Core": "Core",
+        "File formats": "File formats",
+        "Message syntaxes": "Message syntaxes",
+        "Translation providers": "Translation providers",
+        "Storage and sync": "Storage and sync",
+        "Laravel": "Laravel",
+        "WordPress": "WordPress",
+        "Other frameworks": "Other frameworks",
+        "Integrations": "Integrations",
+        "Parsers": "Parsers"
+    },
+    "footer": {
+        "license": "MIT licensed",
+        "also": "Also"
+    },
+    "machine": {
+        "notice": "This page was translated by machine and is not checked by a person yet.",
+        "original": "Read it in English",
+        "correct": "Correct the translation"
+    },
+    "labels": {
+        "outline": "On this page",
+        "editLink": "Edit this page",
+        "lastUpdated": "Last updated",
+        "previous": "Previous page",
+        "next": "Next page",
+        "returnToTop": "Return to top",
+        "sidebarMenu": "Menu",
+        "darkMode": "Appearance",
+        "languages": "Change language",
+        "search": "Search",
+        "searchPlaceholder": "Search the docs",
+        "noResults": "No results for",
+        "reset": "Reset search",
+        "close": "Close search"
+    }
+}

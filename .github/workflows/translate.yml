@@ -1,0 +1,48 @@
+# Keeps the catalogs of the translations (i18n/, docs/.vitepress/locales/) in step with the English pages: the texts
+# new since the last run are translated by the free Google endpoint, marked fuzzy, and come as a pull request.
+# A person corrects a translation in its catalog and removes the mark; such a text is never translated again.
+name: Translate
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '47 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite
+          tools: composer
+      - run: npm ci
+      - run: composer install --no-interaction --no-progress
+      - run: npm run readmes
+      - run: php bin/translate.php
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: translations
+          add-paths: |
+            i18n/
+            docs/.vitepress/locales/
+          commit-message: Translations of the new texts
+          title: Translations of the new texts
+          body: |
+            The texts new since the last translation, translated by the free Google endpoint and marked `fuzzy` in their catalogs. Merge as they are: the site shows them with a notice. A person corrects a translation in its `.po` and removes the `fuzzy` mark; such a text is never translated again.

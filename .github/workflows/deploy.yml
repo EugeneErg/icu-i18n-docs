@@ -1,5 +1,7 @@
 # Builds the site and publishes it to GitHub Pages: on every push to main, by hand, and every
-# night, so the package pages follow the readmes of their repositories.
+# night, so the package pages follow the readmes of their repositories. The pages in other languages are
+# written from their catalogs (i18n/) with the translator itself; a text new since the catalogs is translated
+# by the free Google endpoint for this build, and comes to the catalogs with the Translate workflow.
 name: Deploy
 
 on:
@@ -28,8 +30,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite
+          tools: composer
       - run: npm ci
-      - run: npm run build
+      - run: composer install --no-interaction --no-progress
+      - run: npm run readmes
+      - run: php bin/translate.php
+      - run: npx vitepress build docs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
