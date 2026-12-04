@@ -1,6 +1,7 @@
-# Adds a language to the site: the catalogs of every page in it, translated by the site's own translator with
-# Azure AI Translator (secrets AZURE_TRANSLATOR_KEY and, for a regional resource, AZURE_TRANSLATOR_REGION), in a
-# pull request. Asked for by an issue of the form "Add a language" or by hand.
+# Adds a language to the site: the catalogs of every page in it, translated by the site's own translator with a
+# language model of GitHub Models — free, with the workflow's own token, no key and no server (or with Azure AI
+# Translator, if the secret AZURE_TRANSLATOR_KEY is set) — in a pull request. Asked for by an issue of the form
+# "Add a language" or by hand.
 #
 # A language is translated once, however many people ask for it: a run claims it first by creating its branch,
 # language/<code>, which GitHub lets only one push do. A run that finds the language on the site, or its branch
@@ -20,6 +21,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  models: read
 
 jobs:
   # the code asked for, from the issue form or the input
@@ -110,16 +112,18 @@ jobs:
         env:
           AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
           AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          GITHUB_MODELS_MODEL: ${{ vars.GITHUB_MODELS_MODEL }}
         run: php bin/translate.php --language="$LANGUAGE"
 
       - name: Open the pull request
         if: steps.there.outputs.done != 'true'
         run: |
           git add i18n .gitignore docs/.vitepress/locales
-          git commit -q -m "Add the language $LANGUAGE, translated by Azure AI Translator"
+          git commit -q -m "Add the language $LANGUAGE, translated by machine"
           git push -q origin "HEAD:refs/heads/$BRANCH"
           closes=""; [ -n "$ISSUE" ] && closes="Closes #$ISSUE"
-          pr=$(gh pr create --head "$BRANCH" --title "Add the language $LANGUAGE" --body "The site in \`$LANGUAGE\`: the catalogs of its pages and the words of its theme, translated by the site's own translator with Azure AI Translator. Every text is a machine translation, marked fuzzy in its catalog, and its pages say so; a person corrects it in the \`.po\` files.
+          pr=$(gh pr create --head "$BRANCH" --title "Add the language $LANGUAGE" --body "The site in \`$LANGUAGE\`: the catalogs of its pages and the words of its theme, translated by the site's own translator with a language model of GitHub Models. Every text is a machine translation, marked fuzzy in its catalog, and its pages say so; a person corrects it in the \`.po\` files.
 
           $closes")
           if [ -n "$ISSUE" ]; then gh issue comment "$ISSUE" --body "Translated: $pr"; fi

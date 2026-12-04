@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The site is translated by its own translator with Azure AI Translator: the workflow writes the catalogs of
+        The site is translated by its own translator with a language model of GitHub Models: the workflow writes the catalogs of
         the language (`i18n/<code>/`) and opens a pull request. A language asked for again is not translated twice:
         the request is linked to the pull request or the pages there already are.
   - type: input

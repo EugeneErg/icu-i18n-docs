@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 /**
  * Translates the site into the languages of i18n/languages.json with the translator itself, as a demonstration of
- * it. The provider is Azure AI Translator when AZURE_TRANSLATOR_KEY is set (and AZURE_TRANSLATOR_REGION for a
- * regional resource) — as on GitHub's runners, which the free Google endpoint refuses — and that endpoint
- * otherwise:
+ * it. The provider is, the first that is set up:
+ *
+ * - Azure AI Translator: AZURE_TRANSLATOR_KEY (and AZURE_TRANSLATOR_REGION for a regional resource);
+ * - a language model of GitHub Models: GITHUB_MODELS_TOKEN — a workflow's own token with `models: read`, or a
+ *   personal token — and GITHUB_MODELS_MODEL, openai/gpt-4.1-mini by default. Free, within its daily limits;
+ *   what the workflow "Add a language" uses, as the free Google endpoint refuses GitHub's runners;
+ * - the free Google endpoint.
+ *
  *
  * - every page (docs/index.md, docs/guide/*.md, docs/packages/*.md made by `npm run readmes`) has a PO catalog
  *   per language, i18n/{locale}/…/{page}.po: the memory of its translations, and where a person corrects them;
@@ -37,6 +42,10 @@ use EugeneErg\ICUMessageFormatParser\Parser;
 use EugeneErg\IcuI18nTranslator\TranslatorInterface;
 use EugeneErg\IcuI18nTranslator\ValueObjects\Translated;
 use EugeneErg\JsonFormatterIcuI18nTranslator\JsonFormatter;
+use EugeneErg\LlmIcuI18nTranslator\Http\HttpJsonClient as LlmHttpClient;
+use EugeneErg\LlmIcuI18nTranslator\Http\RetryPolicy;
+use EugeneErg\LlmIcuI18nTranslator\LlmTranslator;
+use EugeneErg\LlmIcuI18nTranslator\Transport\OpenAiCompatible;
 use EugeneErg\MarkdownFormatterIcuI18nTranslator\MarkdownFormatter;
 use EugeneErg\PoFormatterIcuI18nTranslator\PoFormatter;
 use EugeneErg\SyncIcuI18nTranslator\CatalogSync;
@@ -78,13 +87,31 @@ $http = new Psr18Client();
 $key = (string) getenv('AZURE_TRANSLATOR_KEY');
 $region = (string) getenv('AZURE_TRANSLATOR_REGION');
 $factory = new Psr17Factory();
-$provider = $key !== ''
-    ? new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region))
-    : new GoogleInformalTranslator(
+$models = (string) getenv('GITHUB_MODELS_TOKEN');
+$model = (string) getenv('GITHUB_MODELS_MODEL');
+$provider = match (true) {
+    $key !== '' => new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region)),
+    $models !== '' => new LlmTranslator(
+        new OpenAiCompatible(
+            // the free tier answers 15 requests a minute: a refused one waits for the time GitHub gives
+            new LlmHttpClient($http, $factory, $factory, new RetryPolicy(maxAttempts: 8, maxDelaySeconds: 90.0)),
+            'https://models.github.ai/inference',
+            $model === '' ? 'openai/gpt-4.1-mini' : $model,
+            $models,
+            ['temperature' => 0],
+        ),
+        instructions: 'The texts are the documentation of a PHP library. Keep code, class, function, package and '
+            . 'file names, commands and the names ICU, PHP, Composer, GitHub as they are.',
+        // a request of the free tier takes 8 000 tokens in and 4 000 out: the answer is the larger, in a
+        // language that takes more tokens than English
+        maxBatchCharacters: 5000,
+    ),
+    default => new GoogleInformalTranslator(
         client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
         parser: new Parser(),
         cache: new Psr16Cache(new ArrayAdapter()),
-    );
+    ),
+};
 
 if ($only !== null && $offline) {
     fwrite(STDERR, "--language translates: it cannot be --offline\n");
