@@ -13,6 +13,12 @@ const state = ref<'idle' | 'runtime' | 'translating' | 'done' | 'failed'>('idle'
 const content = ref('')
 const failure = ref('')
 const active = computed(() => localeIndex.value === 'root' && language.value !== null && language.value !== 'en' && !(language.value in site.value.locales))
+// the issue form of the workflow "Add a language", filled in with the language
+const request = computed(() => 'https://github.com/EugeneErg/icu-i18n-docs/issues/new?' + new URLSearchParams({
+  template: 'language.yml',
+  title: `Add a language: ${language.value ?? ''}`,
+  language: language.value ?? '',
+}).toString())
 // the texts of the home page as VitePress showed them, given back when the original is shown again
 let shown: Map<Element, string> | null = null
 
@@ -133,7 +139,9 @@ onMounted(() => watch([() => route.path, language], run, { immediate: true }))
     <template v-else-if="state === 'done'">
       Translated into {{ name(language ?? '') }} in your browser by the PHP translator of this site, compiled to
       WebAssembly, with the free Google endpoint: a machine translation, not checked by a person.
-      <a href="#" @click.prevent="language = null">Show the original</a>
+      <a href="#" @click.prevent="language = null">Show the original</a> ·
+      <a :href="request" target="_blank" rel="noopener">Ask for {{ name(language ?? '') }} on the site</a>
+      — translated once for everyone, by a pull request
     </template>
     <template v-else>
       The page could not be translated: {{ failure }}
