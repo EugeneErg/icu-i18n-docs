@@ -166,7 +166,7 @@ jobs:
       - name: Open the pull request
         if: steps.there.outputs.done != 'true'
         run: |
-          git add i18n .gitignore docs/.vitepress/locales
+          git add i18n .gitignore
           git commit -q -m "Add the language $LANGUAGE, translated by machine: run $RUN${ISSUE:+, issue #$ISSUE}"
           git push -q origin "HEAD:refs/heads/$BRANCH"
           # the issue that asked for it, the first claim's when this run did not come from one
@@ -183,7 +183,7 @@ jobs:
       - name: Keep what is translated
         if: failure() && steps.there.outputs.done != 'true'
         run: |
-          git add i18n docs/.vitepress/locales
+          git add i18n
           git commit -q -m "Part of the language $LANGUAGE: run $RUN${ISSUE:+, issue #$ISSUE}" || true
           git push -q origin "HEAD:refs/heads/$BRANCH" || true
           done=$(git diff --name-only "origin/$GITHUB_REF_NAME" HEAD -- "i18n/$LANGUAGE" | wc -l)

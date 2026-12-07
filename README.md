@@ -17,7 +17,9 @@ free models of OpenRouter by default), or the free Google endpoint
 - the page in a language, `docs/{language}/…`, is the English page with its texts translated
   ([markdown-formatter](https://github.com/EugeneErg/markdown-formatter-icu-i18n-translator)), written anew from the
   catalog by `php bin/translate.php` ([sync](https://github.com/EugeneErg/sync-icu-i18n-translator)) and not kept in git;
-- the words of the theme — menus, labels, the notice — are `docs/.vitepress/locales/{language}.json`.
+- the words of the theme — menus, labels, the notice — have a catalog too, `i18n/{language}/theme.xlf` (XLIFF: they are keyed and grouped), and
+  `docs/.vitepress/locales/{language}.json` is written from it over `en.json` (a JSON file cannot say a text is a
+  machine's: read back, every machine translation in it would become a person's).
 
 A text a provider translated is `fuzzy` in its catalog, and its page shows a notice with a link to the English page and
 to the catalog. **To correct a translation**, edit its `msgstr` in the catalog (Poedit, or "Edit this page" on the
