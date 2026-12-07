@@ -46,6 +46,11 @@ bought); a language takes about one request per page, some 50. A run stopped by 
 on the branch, and the run of the next night goes on from there; closing and reopening the issue does the same at
 once. A language whose pull request was closed without merging is left alone until someone asks for it again.
 
+**Kept up to date.** Every night, before a new language, the languages the site has are brought up to date: what
+is new in English (a README changed) is translated into them — a few requests, the catalogs being the memory — in
+the pull request "Update translations"; nothing new, no pull request. Until it is merged the next nights add nothing
+to it; a run stopped by the limit of the day goes on from its catalogs the next night.
+
 **Without anyone asking.** A night with nothing left unfinished and no language pull request waiting for its merge
 takes the next language of `i18n/queue.json` — the languages most people read, in order — that the site has not and
 that was not turned down. So the site grows by about a language a night, no faster than its pull requests are merged;
