@@ -172,7 +172,9 @@ jobs:
           # the issue that asked for it, the first claim's when this run did not come from one
           issue=${ISSUE:-$(git log --format=%B "origin/$GITHUB_REF_NAME..HEAD" | sed -n 's/.*issue #\([0-9]*\).*/\1/p' | tail -1)}
           closes=""; [ -n "$issue" ] && closes="Closes #$issue"
-          pr=$(gh pr create --head "$BRANCH" --title "Add the language $LANGUAGE" --body "The site in \`$LANGUAGE\`: the catalogs of its pages and the words of its theme, translated by the site's own translator with a free language model of OpenRouter. Every text is a machine translation, marked fuzzy in its catalog, and its pages say so; a person corrects it in the \`.po\` files.
+          # assigned to the owner: a pull request of the bot is not theirs, so without it GitHub lists it in none of
+          # their pull requests (Created, Assigned, Review requests) and tells them nothing
+          pr=$(gh pr create --head "$BRANCH" --assignee "$GITHUB_REPOSITORY_OWNER" --title "Add the language $LANGUAGE" --body "The site in \`$LANGUAGE\`: the catalogs of its pages and the words of its theme, translated by the site's own translator with a free language model of OpenRouter. Every text is a machine translation, marked fuzzy in its catalog, and its pages say so; a person corrects it in the \`.po\` files.
 
           $closes")
           if [ -n "$issue" ]; then gh issue comment "$issue" --body "Translated: $pr"; fi
