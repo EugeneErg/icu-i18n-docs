@@ -17,7 +17,11 @@ declare(strict_types=1);
  *   per language, i18n/{locale}/…/{page}.po: the memory of its translations, and where a person corrects them;
  * - the page in a language, docs/{locale}/…, is the English page with its texts translated, written anew from
  *   the catalog every time (not kept in git);
- * - the words of the theme (menus, the notice of a machine translation) are docs/.vitepress/locales/{locale}.json.
+ * - the words of the theme (menus, the notice of a machine translation) the same: their catalog is
+ *   i18n/{locale}/theme.xlf — XLIFF, as they are keyed and grouped, which a PO file cannot be — and
+ *   docs/.vitepress/locales/{locale}.json is written from it every time over locales/en.json. A JSON file cannot
+ *   say a text is a machine's: read back as the catalog, it made every machine translation a person's, and every
+ *   text like it on the pages too ("Overview" of a menu and of a heading).
  *
  * A text a provider translated is fuzzy in the catalog, and its page says it is a machine translation; removing the
  * mark in Poedit, or on GitHub, makes the text a person's: it is never translated again.
@@ -39,6 +43,7 @@ use EugeneErg\GoogleInformalIcuI18nTranslator\Client\PsrClient;
 use EugeneErg\GoogleInformalIcuI18nTranslator\GoogleInformalTranslator;
 use EugeneErg\HttpProviderIcuI18nTranslator\Http\HttpJsonClient;
 use EugeneErg\ICUMessageFormatParser\Parser;
+use EugeneErg\IcuI18nTranslator\ImportMode;
 use EugeneErg\IcuI18nTranslator\TranslatorInterface;
 use EugeneErg\IcuI18nTranslator\ValueObjects\Translated;
 use EugeneErg\JsonFormatterIcuI18nTranslator\JsonFormatter;
@@ -53,6 +58,7 @@ use EugeneErg\SyncIcuI18nTranslator\CatalogSync;
 use EugeneErg\SyncIcuI18nTranslator\DerivedFile;
 use EugeneErg\SyncIcuI18nTranslator\FilePattern;
 use EugeneErg\SyncIcuI18nTranslator\SyncAction;
+use EugeneErg\XliffFormatterIcuI18nTranslator\XliffFormatter;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Cache\Psr16Cache;
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -164,7 +170,7 @@ $asIs = new class implements TranslatorInterface {
 
 $translator = $storage->translator(
     providers: [$offline ? $asIs : $provider],
-    formatters: ['markdown' => $markdown, 'po' => new PoFormatter(), 'json' => new JsonFormatter()],
+    formatters: ['markdown' => $markdown, 'po' => new PoFormatter(), 'json' => new JsonFormatter(), 'xliff' => new XliffFormatter()],
 );
 
 // a page: its catalog in every language, and the page in the language written over it
@@ -181,8 +187,27 @@ $sync = new CatalogSync($translator, $root . '/', [
     $pages('docs/index.md', 'index'),
     $pages('docs/guide/{page}.md', 'guide/{page}'),
     $pages('docs/packages/{page}.md', 'packages/{page}'),
-    new FilePattern('docs/.vitepress/locales/{locale}.json', 'json', 'theme'),
+    new FilePattern(
+        'i18n/{locale}/theme.xlf',
+        'xliff',
+        'theme',
+        'docs/.vitepress/locales/en.json',
+        [new DerivedFile('docs/.vitepress/locales/{locale}.json', 'json', overSource: true)],
+        sourceFormat: 'json',
+    ),
 ]);
+
+// words of the theme written before they had a catalog: read in as what they are, machine translations, so that the
+// catalog made of them marks them so (over the English words, which the sync reads again: adding them is idempotent)
+$translator->addFile('json', 'theme', (string) file_get_contents($root . '/docs/.vitepress/locales/en.json'), 'en');
+
+foreach ($languages as $language) {
+    $words = $root . "/docs/.vitepress/locales/{$language}.json";
+
+    if (is_file($words) && !is_file($root . "/i18n/{$language}/theme.xlf")) {
+        $translator->importTranslations('json', 'theme', (string) file_get_contents($words), $language, mode: ImportMode::Machine);
+    }
+}
 
 foreach ($sync->sync('en', $only === null ? $languages : [$only]) as $file) {
     if ($file->action !== SyncAction::Unchanged) {
@@ -194,6 +219,7 @@ foreach ($sync->sync('en', $only === null ? $languages : [$only]) as $file) {
 if ($only !== null && !in_array($only, $languages, true)) {
     $languages[] = $only;
     file_put_contents($root . '/i18n/languages.json', json_encode($languages, JSON_THROW_ON_ERROR) . "\n");
-    // the pages of the language are written from its catalogs by every build, not kept in git
+    // the pages of the language are written from its catalogs by every build, not kept in git (nor the words of
+    // its theme: locales/*.json but en.json are ignored already)
     file_put_contents($root . '/.gitignore', "docs/{$only}/\n", FILE_APPEND);
 }
