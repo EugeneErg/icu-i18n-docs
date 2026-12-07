@@ -10,6 +10,9 @@
 # The free tier answers 50 requests a day, about the pages of one language. A run stopped by it keeps what it has
 # translated on the branch, and the next one — every night, or the issue closed and reopened — goes on from there.
 #
+# Every night the languages the site has are brought up to date first: the texts that are new in English (a README
+# changed) are translated into them, in the pull request "Update translations" (job update).
+#
 # Every night with nothing left unfinished and no language waiting for its merge, the run takes the next language
 # of i18n/queue.json — the languages most people read, in order — that the site has not, and was not turned down.
 name: Add a language
@@ -72,9 +75,95 @@ jobs:
           echo "languages=$list" >> "$GITHUB_OUTPUT"
           echo "$list"
 
+  # the languages the site has, brought up to date: what is new in English translated into them, the catalogs
+  # as the memory (a text they have is not asked again). Few requests, so before a new language takes the day's.
+  update:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: update-translations
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: translations/update
+      RUN: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Waiting for a merge, or going on?
+        id: there
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898299+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url // empty')" ]; then
+            # the last update waits for its merge: tonight's would only add to it what it has
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          elif git fetch -q origin "$BRANCH" 2> /dev/null; then
+            if [ "$(gh pr list --head "$BRANCH" --state all --json number --jq length)" != 0 ]; then
+              # the branch of an update merged or turned down: tonight's starts from the site
+              git push -q origin --delete "$BRANCH"
+            else
+              # a run stopped by the limit of the day: go on from its catalogs
+              git checkout -q -B work FETCH_HEAD
+              git merge -q --no-edit -X theirs "origin/$GITHUB_REF_NAME" -m "Bring the update up to the site: run $RUN"
+            fi
+          fi
+
+      - if: steps.there.outputs.done != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.there.outputs.done != 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_sqlite
+          tools: composer
+      - if: steps.there.outputs.done != 'true'
+        run: npm ci && composer install --no-interaction --no-progress && npm run readmes
+
+      - name: Translate what is new
+        id: translate
+        if: steps.there.outputs.done != 'true'
+        env:
+          LLM_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_MODELS: ${{ vars.LLM_MODELS }}
+        run: |
+          if [ -z "$LLM_API_KEY" ]; then
+            echo "::error::The secret OPENROUTER_API_KEY is not set."
+            exit 1
+          fi
+          php bin/translate.php
+
+      - name: Open the pull request
+        if: steps.there.outputs.done != 'true'
+        run: |
+          git add i18n
+          if git diff --cached --quiet "origin/$GITHUB_REF_NAME" -- i18n; then
+            echo "Nothing is new in English: no update."
+            exit 0
+          fi
+          git commit -q -m "Update translations: run $RUN" || true
+          git push -q origin "HEAD:refs/heads/$BRANCH"
+          changed=$(git diff --name-only "origin/$GITHUB_REF_NAME" HEAD -- i18n | sed 's/^/- `/; s/$/`/')
+          gh pr create --head "$BRANCH" --assignee "$GITHUB_REPOSITORY_OWNER" --title "Update translations" --body "The texts that are new in English, translated into the languages the site has by its own translator with a free language model of OpenRouter, marked fuzzy as every machine translation. The catalogs:
+
+          $changed"
+
+      # what is translated stays on the branch: the next night goes on from it
+      - name: Keep what is translated
+        if: failure() && steps.there.outputs.done != 'true'
+        run: |
+          git add i18n
+          git commit -q -m "Part of an update of the translations: run $RUN" || true
+          git push -q origin "HEAD:refs/heads/$BRANCH" || true
+
   add:
-    needs: ask
-    if: needs.ask.outputs.languages != '[]'
+    # after the update of the night (skipped on a request): the free requests of a day are shared
+    needs: [ask, update]
+    if: ${{ !cancelled() && needs.ask.result == 'success' && needs.ask.outputs.languages != '[]' }}
     runs-on: ubuntu-latest
     strategy:
       # one language at a time: the free requests of a day are shared

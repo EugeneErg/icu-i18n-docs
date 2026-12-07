@@ -151,11 +151,6 @@ msgstr "Von Google erkannte Sprachen werden als ICU-Gebietsschemata zurückgegeb
 msgid "Batches"
 msgstr "Chargen"
 
-#. paragraph
-#, fuzzy
-msgid "<code>GoogleInformalTranslator</code> implements <code>BatchTranslatorInterface</code>: the translator sends all texts of a message in one call. They are joined with numbered separators into requests of at most <code>maxBatchLength</code> characters. Texts are sent in a POST form body (Google rejects URLs longer than about 16 KB, which is only ~3 000 Cyrillic characters). If Google damages or reorders a separator, that request falls back to one request per text, so a batch never mixes up translations."
-msgstr "<code>GoogleInformalTranslator</code> implementiert <code>BatchTranslatorInterface</code>: Der Übersetzer sendet alle Texte einer Nachricht in einem Aufruf. Sie werden mit nummerierten Trennzeichen zu Anfragen von höchstens <code>maxBatchLength</code> Zeichen verbunden. Die Texte werden in einem POST-Formular-Body gesendet (Google lehnt URLs ab, die länger als etwa 16 KB sind, was nur etwa 3 000 kyrillische Zeichen sind). Wenn Google ein Trennzeichen beschädigt oder umordnet, fällt diese Anfrage auf eine Anfrage pro Text zurück, sodass eine Charge niemals Übersetzungen durcheinanderbringt."
-
 #. heading
 #, fuzzy
 msgid "Development"
@@ -170,3 +165,12 @@ msgstr "Lizenz"
 #, fuzzy
 msgid "MIT"
 msgstr "MIT"
+
+#. paragraph
+#, fuzzy
+msgid "<code>GoogleInformalTranslator</code> implements <code>BatchTranslatorInterface</code>: the translator sends all texts of a message in one call. They are joined with numbered separators into requests of at most <code>maxBatchLength</code> characters. Texts are sent in a POST form body (Google rejects URLs longer than about 16 KB, which is only ~3 000 Cyrillic characters). If Google damages or reorders a separator, that request falls back to one request per text, so a batch never mixes up translations. The default, 30 000 characters, is the largest Google was seen to keep whole: at 60 000 it lost a separator, and the fallback would ask hundreds of requests instead of one."
+msgstr "<code>GoogleInformalTranslator</code> implementiert <code>BatchTranslatorInterface</code>: Der Übersetzer sendet alle Texte einer Nachricht in einem Aufruf. Sie werden mit nummerierten Trennzeichen zu Anfragen von maximal <code>maxBatchLength</code> Zeichen zusammengefügt. Texte werden im POST-Formulartext gesendet (Google lehnt URLs ab, die länger als etwa 16 KB sind, was nur etwa 3.000 kyrillischen Zeichen entspricht). Wenn Google ein Trennzeichen beschädigt oder neu anordnet, wird diese Anfrage auf eine Anfrage pro Text zurückgesetzt, sodass ein Batch niemals Übersetzungen verwechselt. Der Standardwert von 30.000 Zeichen ist der größte Wert, den Google je beibehalten hat: Bei 60.000 Zeichen wurde ein Trennzeichen verloren, und der Fallback würde Hunderte von Anfragen statt einer stellen."
+
+#, fuzzy
+#~ msgid "<code>GoogleInformalTranslator</code> implements <code>BatchTranslatorInterface</code>: the translator sends all texts of a message in one call. They are joined with numbered separators into requests of at most <code>maxBatchLength</code> characters. Texts are sent in a POST form body (Google rejects URLs longer than about 16 KB, which is only ~3 000 Cyrillic characters). If Google damages or reorders a separator, that request falls back to one request per text, so a batch never mixes up translations."
+#~ msgstr "<code>GoogleInformalTranslator</code> implementiert <code>BatchTranslatorInterface</code>: Der Übersetzer sendet alle Texte einer Nachricht in einem Aufruf. Sie werden mit nummerierten Trennzeichen zu Anfragen von höchstens <code>maxBatchLength</code> Zeichen verbunden. Die Texte werden in einem POST-Formular-Body gesendet (Google lehnt URLs ab, die länger als etwa 16 KB sind, was nur etwa 3 000 kyrillische Zeichen sind). Wenn Google ein Trennzeichen beschädigt oder umordnet, fällt diese Anfrage auf eine Anfrage pro Text zurück, sodass eine Charge niemals Übersetzungen durcheinanderbringt."
