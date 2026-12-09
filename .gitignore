@@ -18,3 +18,4 @@ docs/public/wasm/
 wasm/vendor/
 wasm/composer.lock
 docs/de/
+docs/es/
