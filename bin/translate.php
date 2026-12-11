@@ -104,25 +104,27 @@ $llmModels = $llmModels !== [] ? $llmModels : [
     'google/gemma-4-26b-a4b-it:free',
 ];
 $openRouter = $llmUrl === '' || str_contains($llmUrl, 'openrouter.ai');
+// a language model of the list, the first that answers (OpenRouter tries the next one when one is down or busy)
+$llm = static fn (array $models, float $temperature): LlmTranslator => new LlmTranslator(
+    // the JSON schema in the prompt: free models do not all take a schema of the answer
+    new PromptedJson(new OpenAiCompatible(
+        // the free tier answers 20 requests a minute: a refused one waits for the time it is given
+        new LlmHttpClient($http, $factory, $factory, new RetryPolicy(maxAttempts: 6, maxDelaySeconds: 60.0)),
+        $llmUrl === '' ? 'https://openrouter.ai/api/v1' : $llmUrl,
+        $models[0],
+        $llmKey,
+        ['temperature' => $temperature] + ($openRouter && count($models) > 1 ? ['models' => $models] : []),
+    )),
+    instructions: 'The texts are the documentation of a PHP library. Keep code, class, function, package and '
+        . 'file names, commands and the names ICU, PHP, Composer, GitHub as they are.',
+    // fewer, larger requests: the free tier counts requests a day, not tokens
+    maxBatchTexts: 100,
+    maxBatchCharacters: 12000,
+);
+
 $provider = match (true) {
     $key !== '' => new AzureTranslator(new AzureClient(new HttpJsonClient($http, $factory, $factory), $key, $region === '' ? null : $region)),
-    $llmKey !== '' => new LlmTranslator(
-        // the JSON schema in the prompt: free models do not all take a schema of the answer
-        new PromptedJson(new OpenAiCompatible(
-            // the free tier answers 20 requests a minute: a refused one waits for the time it is given
-            new LlmHttpClient($http, $factory, $factory, new RetryPolicy(maxAttempts: 6, maxDelaySeconds: 60.0)),
-            $llmUrl === '' ? 'https://openrouter.ai/api/v1' : $llmUrl,
-            $llmModels[0],
-            $llmKey,
-            // OpenRouter tries the next model of the list when one is down or busy
-            ['temperature' => 0] + ($openRouter && count($llmModels) > 1 ? ['models' => $llmModels] : []),
-        )),
-        instructions: 'The texts are the documentation of a PHP library. Keep code, class, function, package and '
-            . 'file names, commands and the names ICU, PHP, Composer, GitHub as they are.',
-        // fewer, larger requests: the free tier counts requests a day, not tokens
-        maxBatchTexts: 100,
-        maxBatchCharacters: 12000,
-    ),
+    $llmKey !== '' => $llm($llmModels, 0.0),
     default => new GoogleInformalTranslator(
         client: new Client(new PsrClient($http, $http, $http), 'https://translate.googleapis.com'),
         parser: new Parser(),
@@ -169,7 +171,13 @@ $asIs = new class implements TranslatorInterface {
 };
 
 $translator = $storage->translator(
-    providers: [$offline ? $asIs : $provider],
+    providers: match (true) {
+        $offline => [$asIs],
+        // a text the model does not give back whole (a placeholder lost) is asked again of the next model, not as
+        // sure of itself: at temperature 0 the same model fails the same text every night, and the run with it
+        $llmKey !== '' => [$provider, $llm([...array_slice($llmModels, 1), $llmModels[0]], 0.7)],
+        default => [$provider],
+    },
     formatters: ['markdown' => $markdown, 'po' => new PoFormatter(), 'json' => new JsonFormatter(), 'xliff' => new XliffFormatter()],
 );
 
