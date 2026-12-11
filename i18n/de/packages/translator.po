@@ -11,155 +11,10 @@ msgstr ""
 msgid "ICU i18n Translator"
 msgstr "ICU i18n Translator"
 
-#. paragraph
-#, fuzzy
-msgid "A PHP library for <b>automatic machine translation of ICU Message Format strings</b> with persistent caching. Feed it plurals, selects, and complex ICU patterns — it translates every variant individually, preserves all formatting variables, and caches results in your database so the API is called only once per unique string."
-msgstr "Eine PHP-Bibliothek für <b>automatische maschinelle Übersetzung von ICU-Message-Format-Strings</b> mit persistentem Caching. Füttern Sie sie mit Plurals, Selects und komplexen ICU-Mustern — sie übersetzt jede Variante einzeln, bewahrt alle Formatierungsvariablen und speichert die Ergebnisse in Ihrer Datenbank, sodass die API nur einmal pro eindeutigem String aufgerufen wird."
-
-#. heading
-#, fuzzy
-msgid "Why this library?"
-msgstr "Warum diese Bibliothek?"
-
-#. paragraph
-#, fuzzy
-msgid "Most PHP i18n solutions require you to <b>write translations manually</b> for every language. This library is for a different workflow: you write strings in one language and let machine translation APIs (DeepL, Google Translate, etc.) fill in the rest — automatically, with full ICU format support."
-msgstr "Die meisten PHP-i18n-Lösungen erfordern, dass Sie <b>Übersetzungen manuell schreiben</b> für jede Sprache. Diese Bibliothek ist für einen anderen Workflow: Sie schreiben Strings in einer Sprache und lassen maschinelle Übersetzungs-APIs (DeepL, Google Translate usw.) den Rest ausfüllen — automatisch, mit vollständiger ICU-Format-Unterstützung."
-
-#. heading
-#, fuzzy
-msgid "How it differs from alternatives"
-msgstr "Wie es sich von Alternativen unterscheidet"
-
 #. table cell
 #, fuzzy
 msgid "This library"
 msgstr "Diese Bibliothek"
-
-#. table cell
-#, fuzzy
-msgid "symfony/translation"
-msgstr "symfony/translation"
-
-#. table cell
-#, fuzzy
-msgid "php-translation/translator"
-msgstr "php-translation/translator"
-
-#. table cell
-#, fuzzy
-msgid "bermudaphp/polyglot"
-msgstr "bermudaphp/polyglot"
-
-#. table cell
-#, fuzzy
-msgid "<b>Auto-translates via API</b>"
-msgstr "<b>Übersetzt automatisch per API</b>"
-
-#. table cell
-#, fuzzy
-msgid "✅ Core feature"
-msgstr "✅ Kernfunktion"
-
-#. table cell
-#, fuzzy
-msgid "❌ Manual only"
-msgstr "❌ Nur manuell"
-
-#. table cell
-#, fuzzy
-msgid "⚠️ Basic fallback"
-msgstr "⚠️ Einfacher Fallback"
-
-#. table cell
-#, fuzzy
-msgid "<b>ICU plural/select aware</b>"
-msgstr "<b>Beherrscht ICU-Plural-/Select-Muster</b>"
-
-#. table cell
-#, fuzzy
-msgid "✅ Per-variant"
-msgstr "✅ Pro Variante"
-
-#. table cell
-#, fuzzy
-msgid "❌ Whole string"
-msgstr "❌ Ganzer String"
-
-#. table cell
-#, fuzzy
-msgid "✅ Formatting only"
-msgstr "✅ Nur Formatierung"
-
-#. table cell
-#, fuzzy
-msgid "<b>Preserves ICU variables</b>"
-msgstr "<b>Bewahrt ICU-Variablen</b>"
-
-#. table cell
-#, fuzzy
-msgid "✅ <code>{count}</code>, <code>{price, number}</code> safe"
-msgstr "✅ <code>{count}</code>, <code>{price, number}</code> sicher"
-
-#. table cell
-#, fuzzy
-msgid "N/A"
-msgstr "k. A."
-
-#. table cell
-#, fuzzy
-msgid "❌ Can corrupt"
-msgstr "❌ Kann beschädigen"
-
-#. table cell
-#, fuzzy
-msgid "<b>DB caching</b>"
-msgstr "<b>DB-Caching</b>"
-
-#. table cell
-#, fuzzy
-msgid "✅ Built-in"
-msgstr "✅ Eingebaut"
-
-#. table cell
-#, fuzzy
-msgid "<b>Language auto-detection</b>"
-msgstr "<b>Automatische Spracherkennung</b>"
-
-#. table cell
-#, fuzzy
-msgid "<b>Multiple API backends</b>"
-msgstr "<b>Mehrere API-Backends</b>"
-
-#. table cell
-#, fuzzy
-msgid "⚠️ Single"
-msgstr "⚠️ Einzel"
-
-#. table cell
-#, fuzzy
-msgid "<b>File import/export</b>"
-msgstr "<b>Datei-Import/Export</b>"
-
-#. table cell
-#, fuzzy
-msgid "<b>Framework</b>"
-msgstr "<b>Framework</b>"
-
-#. table cell
-#, fuzzy
-msgid "Agnostic"
-msgstr "Agnostisch"
-
-#. table cell
-#, fuzzy
-msgid "Symfony"
-msgstr "Symfony"
-
-#. paragraph
-#, fuzzy
-msgid "<b>The key difference:</b> when you call <code>translateMessage('{count, plural, one {# item} other {# items}}', ['count' =&gt; 5], 'fr')</code>, this library does not send the raw ICU pattern to the translation API. It splits it into <code>{count} item</code> and <code>{count} items</code>, translates each independently, and reassembles a valid French ICU pattern. This prevents the API from corrupting <code>{count, plural, ...}</code> syntax, which virtually all translation APIs do when given raw ICU strings."
-msgstr "<b>Der entscheidende Unterschied:</b> wenn Sie <code>translateMessage('{count, plural, one {# item} other {# items}}', ['count' =&gt; 5], 'fr')</code> aufrufen, sendet diese Bibliothek nicht das rohe ICU-Muster an die Übersetzungs-API. Sie teilt es in <code>{count} item</code> und <code>{count} items</code> auf, übersetzt jedes unabhängig und baut ein gültiges französisches ICU-Muster wieder zusammen. Dies verhindert, dass die API die <code>{count, plural, ...}</code>-Syntax beschädigt, was praktisch alle Übersetzungs-APIs tun, wenn ihnen rohe ICU-Strings gegeben werden."
 
 #. heading
 #, fuzzy
@@ -171,25 +26,10 @@ msgstr "Anforderungen"
 msgid "PHP 8.2+"
 msgstr "PHP 8.2+"
 
-#. list item
-#, fuzzy
-msgid "Your own implementations of the repository interfaces (any storage: MySQL, PostgreSQL, Redis, in-memory)"
-msgstr "Eigene Implementierungen der Repository-Schnittstellen (jeder Speicher: MySQL, PostgreSQL, Redis, im Arbeitsspeicher)"
-
-#. list item
-#, fuzzy
-msgid "Your own implementation of <code>TranslatorInterface</code> (wrapping DeepL, Google, OpenAI, etc.)"
-msgstr "Eigene Implementierung von <code>TranslatorInterface</code> (umschließt DeepL, Google, OpenAI usw.)"
-
 #. heading
 #, fuzzy
 msgid "Core concept"
 msgstr "Kernkonzept"
-
-#. paragraph
-#, fuzzy
-msgid "The library manages four tables. You implement how they are stored."
-msgstr "Die Bibliothek verwaltet vier Tabellen. Sie implementieren, wie sie gespeichert werden."
 
 #. paragraph
 #, fuzzy
@@ -200,16 +40,6 @@ msgstr "Ein <code>group</code> speichert niemals übersetzten Text direkt. Es sp
 #, fuzzy
 msgid "Setup"
 msgstr "Einrichtung"
-
-#. heading
-#, fuzzy
-msgid "1. Implement the repositories (7 interfaces)"
-msgstr "1. Die Repositories implementieren (7 Schnittstellen)"
-
-#. heading
-#, fuzzy
-msgid "2. Implement TranslatorInterface"
-msgstr "2. TranslatorInterface implementieren"
 
 #. heading
 #, fuzzy
@@ -815,3 +645,499 @@ msgstr "Lizenz"
 #, fuzzy
 msgid "MIT"
 msgstr "MIT"
+
+#. paragraph
+#, fuzzy
+msgid "<b>Machine translation of your application's language files, for PHP — made once, marked for a person to review, remembered.</b> You write the texts in one language; a command writes the files of every other language, keeping what is already there."
+msgstr "<b>Maschinelle Übersetzung der Sprachdateien Ihrer Anwendung, für PHP — einmal erstellt, für eine Person zur Überprüfung markiert, gespeichert.</b> Sie schreiben die Texte in einer Sprache; ein Befehl schreibt die Dateien jeder anderen Sprache und behält, was bereits vorhanden ist."
+
+#. list item
+#, fuzzy
+msgid "<b>The files you already have</b>: Laravel <code>lang/</code>, Symfony <code>translations/</code>, gettext PO, XLIFF, JSON, YAML, Android resources, Apple String Catalogs, WordPress. Written over themselves: comments, key order, states and what a person wrote stay."
+msgstr "<b>Die Dateien, die Sie bereits haben</b>: Laravel <code>lang/</code>, Symfony <code>translations/</code>, gettext PO, XLIFF, JSON, YAML, Android-Ressourcen, Apple String Catalogs, WordPress. Über sich selbst geschrieben: Kommentare, Schlüsselreihenfolge, Zustände und das, was eine Person geschrieben hat, bleiben erhalten."
+
+#. list item
+#, fuzzy
+msgid "<b>ICU messages stay valid.</b> A provider never sees <code>{count, plural, one {# item} other {# items}}</code>: every variant is translated on its own, arguments and tags are placeholders it must give back, and the target language gets its own plural forms (<code>few</code>, <code>many</code> for Russian)."
+msgstr "<b>ICU-Nachrichten bleiben gültig.</b> Ein Anbieter sieht nie <code>{count, plural, one {# item} other {# items}}</code>: jede Variante wird einzeln übersetzt, Argumente und Tags sind Platzhalter, die es zurückgeben muss, und die Zielsprache erhält ihre eigenen Pluralformen (<code>few</code>, <code>many</code> für Russisch)."
+
+#. list item
+#, fuzzy
+msgid "<b>Review, not blind trust.</b> Machine translations are marked where the format can say it (PO <code>fuzzy</code>, XLIFF and String Catalog states); a person approves them in Poedit or any editor, and a text a person wrote is never translated again."
+msgstr "<b>Überprüfung, kein blindes Vertrauen.</b> Maschinelle Übersetzungen werden dort markiert, wo das Format es ausdrücken kann (PO <code>fuzzy</code>, XLIFF- und String-Catalog-Status); eine Person genehmigt sie in Poedit oder einem anderen Editor, und ein Text, den eine Person geschrieben hat, wird nie wieder übersetzt."
+
+#. list item
+#, fuzzy
+msgid "<b>Asked once.</b> Every translation is stored: a text is sent to a provider once per language, re-runs cost nothing."
+msgstr "<b>Einmal gefragt.</b> Jede Übersetzung wird gespeichert: ein Text wird pro Sprache einmal an einen Anbieter gesendet, Wiederholungen kosten nichts."
+
+#. list item
+#, fuzzy
+msgid "<b>Any provider</b>, tried in order: DeepL, Google Cloud, Azure, Amazon, LibreTranslate on your own server, Claude or any OpenAI-compatible language model, or the free Google endpoint for drafts."
+msgstr "<b>Beliebiger Anbieter</b>, in dieser Reihenfolge versucht: DeepL, Google Cloud, Azure, Amazon, LibreTranslate auf Ihrem eigenen Server, Claude oder jedes OpenAI-kompatible Sprachmodell, oder der kostenlose Google-Endpunkt für Entwürfe."
+
+#. paragraph
+#, fuzzy
+msgid "Documentation: <b>https://eugeneerg.github.io/icu-i18n-docs/</b> — itself translated by this library."
+msgstr "Dokumentation: <b>https://eugeneerg.github.io/icu-i18n-docs/</b> — selbst von dieser Bibliothek übersetzt."
+
+#. heading
+#, fuzzy
+msgid "In five minutes"
+msgstr "In fünf Minuten"
+
+#. paragraph
+#, fuzzy
+msgid "On Laravel, with the free Google provider (drafts; put a paid one first for production):"
+msgstr "Unter Laravel, mit dem kostenlosen Google-Anbieter (Entwürfe; setzen Sie einen kostenpflichtigen zuerst für die Produktion):"
+
+#. paragraph
+#, fuzzy
+msgid "It says how many texts of each file a provider made: review them before you commit. The languages and the source can be kept in <code>config/icu-i18n.php</code> (<code>php artisan vendor:publish --tag=icu-i18n-config</code>)."
+msgstr "Es sagt, wie viele Texte jeder Datei ein Anbieter erstellt hat: überprüfen Sie sie, bevor Sie committen. Die Sprachen und die Quelle können in <code>config/icu-i18n.php</code> gespeichert werden (<code>php artisan vendor:publish --tag=icu-i18n-config</code>)."
+
+#. paragraph
+#, fuzzy
+msgid "The same command exists for <a href=\"https://github.com/EugeneErg/symfony-icu-i18n-translator\">Symfony</a> (<code>bin/console icu-i18n:sync</code>), <a href=\"https://github.com/EugeneErg/codeigniter-icu-i18n-translator\">CodeIgniter</a>, <a href=\"https://github.com/EugeneErg/yii-icu-i18n-translator\">Yii</a> and <a href=\"https://github.com/EugeneErg/wordpress-icu-i18n-translator\">WordPress</a> (<code>wp icu-i18n sync</code>, also the JSON of script translations); without a framework, <a href=\"https://github.com/EugeneErg/sync-icu-i18n-translator\">sync</a> keeps any folder of files in step. Run it in CI and commit what it writes: the files in git are your translations."
+msgstr "Derselbe Befehl existiert für <a href=\"https://github.com/EugeneErg/symfony-icu-i18n-translator\">Symfony</a> (<code>bin/console icu-i18n:sync</code>), <a href=\"https://github.com/EugeneErg/codeigniter-icu-i18n-translator\">CodeIgniter</a>, <a href=\"https://github.com/EugeneErg/yii-icu-i18n-translator\">Yii</a> und <a href=\"https://github.com/EugeneErg/wordpress-icu-i18n-translator\">WordPress</a> (<code>wp icu-i18n sync</code>, auch das JSON von Skriptübersetzungen); ohne Framework hält <a href=\"https://github.com/EugeneErg/sync-icu-i18n-translator\">sync</a> jeden Ordner mit Dateien auf dem neuesten Stand. Führen Sie es in CI aus und committen Sie, was es schreibt: die Dateien in Git sind Ihre Übersetzungen."
+
+#. heading
+#, fuzzy
+msgid "When to use it, and when not"
+msgstr "Wann Sie es verwenden sollten, und wann nicht"
+
+#. paragraph
+#, fuzzy
+msgid "<b>Use it</b> when your texts are written in one language and the others can start as machine translations that a person checks — the usual workflow of software localization (machine translation, then post-editing) — and you want it in your repository and your CI rather than in a hosted service."
+msgstr "<b>Verwenden Sie es</b>, wenn Ihre Texte in einer Sprache geschrieben sind und die anderen als maschinelle Übersetzungen beginnen können, die eine Person prüft — der übliche Workflow der Softwarelokalisierung (Maschinenübersetzung, dann Nachbearbeitung) — und Sie es in Ihrem Repository und Ihrer CI statt in einem gehosteten Dienst möchten."
+
+#. paragraph
+#, fuzzy
+msgid "<b>Do not use it</b>"
+msgstr "<b>Verwenden Sie es nicht</b>"
+
+#. list item
+#, fuzzy
+msgid "for texts that must not be shown before a professional translated them (legal, medical, contracts) — unless nothing ships until a person cleared every mark;"
+msgstr "für Texte, die nicht angezeigt werden dürfen, bevor ein Profi sie übersetzt hat (Recht, Medizin, Verträge) — es sei denn, nichts wird ausgeliefert, bevor eine Person jede Markierung freigegeben hat;"
+
+#. list item
+#, fuzzy
+msgid "to translate what your users write, at run time, for other users to read: it can (<code>translateMessage()</code>), but that is a provider call on a page view and an unreviewed text in front of a user;"
+msgstr "um zu übersetzen, was Ihre Benutzer schreiben, zur Laufzeit, damit andere Benutzer es lesen können: es kann (<code>translateMessage()</code>), aber das ist ein Anbieteraufruf bei einer Seitenansicht und ein nicht überprüfter Text vor einem Benutzer;"
+
+#. list item
+#, fuzzy
+msgid "to display messages: formatting is <code>intl</code>'s <code>MessageFormatter</code> or your framework's translator; this library fills the files they read."
+msgstr "um Nachrichten anzuzeigen: die Formatierung ist <code>intl</code>'s <code>MessageFormatter</code> oder der Übersetzer Ihres Frameworks; diese Bibliothek füllt die Dateien, die sie lesen."
+
+#. heading
+#, fuzzy
+msgid "Compared with"
+msgstr "Im Vergleich zu"
+
+#. table cell
+#, fuzzy
+msgid "Crowdin, Lokalise, Phrase"
+msgstr "Crowdin, Lokalise, Phrase"
+
+#. table cell
+#, fuzzy
+msgid "Weblate"
+msgstr "Weblate"
+
+#. table cell
+#, fuzzy
+msgid "A script calling DeepL"
+msgstr "Ein Skript, das DeepL aufruft"
+
+#. table cell
+#, fuzzy
+msgid "Where it runs"
+msgstr "Wo es läuft"
+
+#. table cell
+#, fuzzy
+msgid "your repository, your CI"
+msgstr "Ihr Repository, Ihre CI"
+
+#. table cell
+#, fuzzy
+msgid "their service"
+msgstr "ihr Dienst"
+
+#. table cell
+#, fuzzy
+msgid "their service or your server"
+msgstr "ihr Dienst oder Ihr Server"
+
+#. table cell
+#, fuzzy
+msgid "your machine"
+msgstr "Ihr Computer"
+
+#. table cell
+#, fuzzy
+msgid "Cost"
+msgstr "Kosten"
+
+#. table cell
+#, fuzzy
+msgid "the provider's (or free)"
+msgstr "des Anbieters (oder kostenlos)"
+
+#. table cell
+#, fuzzy
+msgid "paid plans"
+msgstr "kostenpflichtige Pläne"
+
+#. table cell
+#, fuzzy
+msgid "free on your server, or paid hosting"
+msgstr "kostenlos auf Ihrem Server oder kostenpflichtiges Hosting"
+
+#. table cell
+#, fuzzy
+msgid "the provider's"
+msgstr "des Anbieters"
+
+#. table cell
+#, fuzzy
+msgid "Machine pre-translation"
+msgstr "Maschinelle Vorübersetzung"
+
+#. table cell
+#, fuzzy
+msgid "✅ any provider, in order"
+msgstr "✅ beliebiger Anbieter, in Reihenfolge"
+
+#. table cell
+#, fuzzy
+msgid "✅ one provider"
+msgstr "✅ ein Anbieter"
+
+#. table cell
+#, fuzzy
+msgid "What a machine provider gets of an ICU plural"
+msgstr "Was ein maschineller Anbieter von einem ICU-Plural erhält"
+
+#. table cell
+#, fuzzy
+msgid "each variant, arguments as placeholders"
+msgstr "jede Variante, Argumente als Platzhalter"
+
+#. table cell
+#, fuzzy
+msgid "depends on the service"
+msgstr "hängt vom Dienst ab"
+
+#. table cell
+#, fuzzy
+msgid "depends on the setup"
+msgstr "hängt von der Einrichtung ab"
+
+#. table cell
+#, fuzzy
+msgid "the raw message, often broken"
+msgstr "die rohe Nachricht, oft fehlerhaft"
+
+#. table cell
+#, fuzzy
+msgid "Translation memory"
+msgstr "Übersetzungsspeicher"
+
+#. table cell
+#, fuzzy
+msgid "✅ in your database"
+msgstr "✅ in Ihrer Datenbank"
+
+#. table cell
+#, fuzzy
+msgid "Your files updated where they are"
+msgstr "Ihre Dateien werden dort aktualisiert, wo sie sind"
+
+#. table cell
+#, fuzzy
+msgid "✅ comments, order, states kept"
+msgstr "✅ Kommentare, Reihenfolge, Zustände bleiben erhalten"
+
+#. table cell
+#, fuzzy
+msgid "through their repository integration"
+msgstr "über ihre Repository-Integration"
+
+#. table cell
+#, fuzzy
+msgid "commits to your repository"
+msgstr "Commits in Ihr Repository"
+
+#. table cell
+#, fuzzy
+msgid "usually rewritten"
+msgstr "normalerweise neu geschrieben"
+
+#. table cell
+#, fuzzy
+msgid "An editor for translators, roles, discussion"
+msgstr "Ein Editor für Übersetzer, Rollen, Diskussion"
+
+#. table cell
+#, fuzzy
+msgid "❌ Poedit or any editor, or one of these"
+msgstr "❌ Poedit oder ein anderer Editor, oder einer von diesen"
+
+#. paragraph
+#, fuzzy
+msgid "They are made for teams of translators; this is for a developer who wants the other languages filled, checked and kept in step without a service. They also combine: this library writes XLIFF and PO that any of them imports."
+msgstr "Sie sind für Teams von Übersetzern gemacht; dies ist für einen Entwickler, der die anderen Sprachen ausgefüllt, geprüft und auf dem neuesten Stand halten möchte, ohne einen Dienst. Sie lassen sich auch kombinieren: diese Bibliothek schreibt XLIFF und PO, die jeder von ihnen importiert."
+
+#. heading
+#, fuzzy
+msgid "Status and support"
+msgstr "Status und Support"
+
+#. paragraph
+#, fuzzy
+msgid "One maintainer. Releases follow <a href=\"https://semver.org\">Semantic Versioning</a>; what a major version may change, which versions get fixes, and how to report a vulnerability: <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">support policy</a>, <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">security policy</a>. Questions and bugs: the issues of the package concerned."
+msgstr "Ein Maintainer. Releases folgen <a href=\"https://semver.org\">Semantic Versioning</a>; was eine Hauptversion ändern darf, welche Versionen Fehlerbehebungen erhalten und wie Sie eine Schwachstelle melden: <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">Support-Richtlinie</a>, <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">Sicherheitsrichtlinie</a>. Fragen und Fehler: die Issues des betreffenden Pakets."
+
+#. paragraph
+#, fuzzy
+msgid "Every package is checked in CI on each PHP it supports (8.2 to 8.4; a framework package, the versions of its framework): PHPStan at its strictest level, Laravel Pint, and tests, with line coverage kept at 100%."
+msgstr "Jedes Paket wird in CI auf jeder unterstützten PHP-Version geprüft (8.2 bis 8.4; ein Framework-Paket, die Versionen seines Frameworks): PHPStan auf seiner strengsten Stufe, Laravel Pint und Tests, wobei die Zeilenabdeckung bei 100 % gehalten wird."
+
+#. heading
+#, fuzzy
+msgid "Using the core directly"
+msgstr "Direkte Verwendung des Kerns"
+
+#. paragraph
+#, fuzzy
+msgid "The rest of this readme is the core package itself — what the framework packages wire for you: its storage contracts, providers and formats, and every method of <code>Translator</code>."
+msgstr "Der Rest dieser Readme ist das Kernpaket selbst — was die Framework-Pakete für Sie verdrahten: seine Speicherverträge, Anbieter und Formate und jede Methode von <code>Translator</code>."
+
+#. list item
+#, fuzzy
+msgid "A storage for the translation memory: <a href=\"https://github.com/EugeneErg/dbal-icu-i18n-translator\">Doctrine DBAL</a> (MySQL, MariaDB, PostgreSQL, SQLite), the Eloquent models of the Laravel package, or the repository interfaces implemented over your own database"
+msgstr "Ein Speicher für den Übersetzungsspeicher: <a href=\"https://github.com/EugeneErg/dbal-icu-i18n-translator\">Doctrine DBAL</a> (MySQL, MariaDB, PostgreSQL, SQLite), die Eloquent-Modelle des Laravel-Pakets oder die Repository-Schnittstellen, die über Ihre eigene Datenbank implementiert sind"
+
+#. list item
+#, fuzzy
+msgid "One or more providers (<code>TranslatorInterface</code>): the packages above, or your own"
+msgstr "Ein oder mehrere Anbieter (<code>TranslatorInterface</code>): die oben genannten Pakete oder Ihr eigener"
+
+#. paragraph
+#, fuzzy
+msgid "The translation memory is four tables, behind repository interfaces: the DBAL package and the Laravel package implement them; implement them yourself only for another storage."
+msgstr "Der Übersetzungsspeicher besteht aus vier Tabellen hinter Repository-Schnittstellen: das DBAL-Paket und das Laravel-Paket implementieren sie; implementieren Sie sie selbst nur für einen anderen Speicher."
+
+#. heading
+#, fuzzy
+msgid "1. Storage: the repositories (7 interfaces)"
+msgstr "1. Speicher: die Repositories (7 Schnittstellen)"
+
+#. paragraph
+#, fuzzy
+msgid "Take them from <a href=\"https://github.com/EugeneErg/dbal-icu-i18n-translator\">dbal-icu-i18n-translator</a> (<code>DbalStorage</code>: <code>schema()-&gt;install()</code> creates the tables, <code>translator()</code> builds the <code>Translator</code>), or from the Laravel package. Implementing them over another storage looks like this:"
+msgstr "Nehmen Sie sie von <a href=\"https://github.com/EugeneErg/dbal-icu-i18n-translator\">dbal-icu-i18n-translator</a> (<code>DbalStorage</code>: <code>schema()-&gt;install()</code> erstellt die Tabellen, <code>translator()</code> erstellt den <code>Translator</code>), oder vom Laravel-Paket. Die Implementierung über einen anderen Speicher sieht so aus:"
+
+#. heading
+#, fuzzy
+msgid "2. Providers: TranslatorInterface"
+msgstr "2. Anbieter: TranslatorInterface"
+
+#. paragraph
+#, fuzzy
+msgid "Ready ones are packages: <a href=\"https://github.com/EugeneErg/deepl-icu-i18n-translator\">deepl</a>, <a href=\"https://github.com/EugeneErg/google-cloud-icu-i18n-translator\">google-cloud</a>, <a href=\"https://github.com/EugeneErg/azure-icu-i18n-translator\">azure</a>, <a href=\"https://github.com/EugeneErg/amazon-icu-i18n-translator\">amazon</a>, <a href=\"https://github.com/EugeneErg/libretranslate-icu-i18n-translator\">libretranslate</a>, <a href=\"https://github.com/EugeneErg/claude-icu-i18n-translator\">claude</a>, <a href=\"https://github.com/EugeneErg/llm-icu-i18n-translator\">llm</a> (any OpenAI-compatible model), <a href=\"https://github.com/EugeneErg/google-informal-icu-i18n-translator\">google-informal</a> (free, for drafts). Over HTTP, <a href=\"https://github.com/EugeneErg/http-provider-icu-i18n-translator\">http-provider</a> gives what they share. Writing one — here over DeepL's own client:"
+msgstr "Fertige sind Pakete: <a href=\"https://github.com/EugeneErg/deepl-icu-i18n-translator\">deepl</a>, <a href=\"https://github.com/EugeneErg/google-cloud-icu-i18n-translator\">google-cloud</a>, <a href=\"https://github.com/EugeneErg/azure-icu-i18n-translator\">azure</a>, <a href=\"https://github.com/EugeneErg/amazon-icu-i18n-translator\">amazon</a>, <a href=\"https://github.com/EugeneErg/libretranslate-icu-i18n-translator\">libretranslate</a>, <a href=\"https://github.com/EugeneErg/claude-icu-i18n-translator\">claude</a>, <a href=\"https://github.com/EugeneErg/llm-icu-i18n-translator\">llm</a> (jedes OpenAI-kompatible Modell), <a href=\"https://github.com/EugeneErg/google-informal-icu-i18n-translator\">google-informal</a> (kostenlos, für Entwürfe). Über HTTP liefert <a href=\"https://github.com/EugeneErg/http-provider-icu-i18n-translator\">http-provider</a>, was sie gemeinsam haben. Einen schreiben — hier über DeepLs eigenen Client:"
+
+#. heading
+#, fuzzy
+msgid "Supported versions"
+msgstr "Unterstützte Versionen"
+
+#. table cell
+#, fuzzy
+msgid "Version"
+msgstr "Version"
+
+#. table cell
+#, fuzzy
+msgid "Since"
+msgstr "Seit"
+
+#. table cell
+#, fuzzy
+msgid "Bug fixes"
+msgstr "Fehlerbehebungen"
+
+#. table cell
+#, fuzzy
+msgid "Security fixes"
+msgstr "Sicherheitsupdates"
+
+#. table cell
+#, fuzzy
+msgid "4.x — LTS"
+msgstr "4.x — LTS"
+
+#. table cell
+#, fuzzy
+msgid "until 5.0"
+msgstr "bis 5.0"
+
+#. table cell
+#, fuzzy
+msgid "until 2028-12-01"
+msgstr "bis 2028-12-01"
+
+#. table cell
+#, fuzzy
+msgid "3.x"
+msgstr "3.x"
+
+#. table cell
+#, fuzzy
+msgid "until 2027-06-01"
+msgstr "bis 2027-06-01"
+
+#. paragraph
+#, fuzzy
+msgid "What the rows promise, and how to report a vulnerability: the <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">support policy</a> and the <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">security policy</a>."
+msgstr "Was die Zeilen versprechen und wie Sie eine Sicherheitslücke melden: die <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">Support-Richtlinie</a> und die <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">Sicherheitsrichtlinie</a>."
+
+#, fuzzy
+#~ msgid "A PHP library for <b>automatic machine translation of ICU Message Format strings</b> with persistent caching. Feed it plurals, selects, and complex ICU patterns — it translates every variant individually, preserves all formatting variables, and caches results in your database so the API is called only once per unique string."
+#~ msgstr "Eine PHP-Bibliothek für <b>automatische maschinelle Übersetzung von ICU-Message-Format-Strings</b> mit persistentem Caching. Füttern Sie sie mit Plurals, Selects und komplexen ICU-Mustern — sie übersetzt jede Variante einzeln, bewahrt alle Formatierungsvariablen und speichert die Ergebnisse in Ihrer Datenbank, sodass die API nur einmal pro eindeutigem String aufgerufen wird."
+
+#, fuzzy
+#~ msgid "Why this library?"
+#~ msgstr "Warum diese Bibliothek?"
+
+#, fuzzy
+#~ msgid "Most PHP i18n solutions require you to <b>write translations manually</b> for every language. This library is for a different workflow: you write strings in one language and let machine translation APIs (DeepL, Google Translate, etc.) fill in the rest — automatically, with full ICU format support."
+#~ msgstr "Die meisten PHP-i18n-Lösungen erfordern, dass Sie <b>Übersetzungen manuell schreiben</b> für jede Sprache. Diese Bibliothek ist für einen anderen Workflow: Sie schreiben Strings in einer Sprache und lassen maschinelle Übersetzungs-APIs (DeepL, Google Translate usw.) den Rest ausfüllen — automatisch, mit vollständiger ICU-Format-Unterstützung."
+
+#, fuzzy
+#~ msgid "How it differs from alternatives"
+#~ msgstr "Wie es sich von Alternativen unterscheidet"
+
+#, fuzzy
+#~ msgid "symfony/translation"
+#~ msgstr "symfony/translation"
+
+#, fuzzy
+#~ msgid "php-translation/translator"
+#~ msgstr "php-translation/translator"
+
+#, fuzzy
+#~ msgid "bermudaphp/polyglot"
+#~ msgstr "bermudaphp/polyglot"
+
+#, fuzzy
+#~ msgid "<b>Auto-translates via API</b>"
+#~ msgstr "<b>Übersetzt automatisch per API</b>"
+
+#, fuzzy
+#~ msgid "✅ Core feature"
+#~ msgstr "✅ Kernfunktion"
+
+#, fuzzy
+#~ msgid "❌ Manual only"
+#~ msgstr "❌ Nur manuell"
+
+#, fuzzy
+#~ msgid "⚠️ Basic fallback"
+#~ msgstr "⚠️ Einfacher Fallback"
+
+#, fuzzy
+#~ msgid "<b>ICU plural/select aware</b>"
+#~ msgstr "<b>Beherrscht ICU-Plural-/Select-Muster</b>"
+
+#, fuzzy
+#~ msgid "✅ Per-variant"
+#~ msgstr "✅ Pro Variante"
+
+#, fuzzy
+#~ msgid "❌ Whole string"
+#~ msgstr "❌ Ganzer String"
+
+#, fuzzy
+#~ msgid "✅ Formatting only"
+#~ msgstr "✅ Nur Formatierung"
+
+#, fuzzy
+#~ msgid "<b>Preserves ICU variables</b>"
+#~ msgstr "<b>Bewahrt ICU-Variablen</b>"
+
+#, fuzzy
+#~ msgid "✅ <code>{count}</code>, <code>{price, number}</code> safe"
+#~ msgstr "✅ <code>{count}</code>, <code>{price, number}</code> sicher"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "k. A."
+
+#, fuzzy
+#~ msgid "❌ Can corrupt"
+#~ msgstr "❌ Kann beschädigen"
+
+#, fuzzy
+#~ msgid "<b>DB caching</b>"
+#~ msgstr "<b>DB-Caching</b>"
+
+#, fuzzy
+#~ msgid "✅ Built-in"
+#~ msgstr "✅ Eingebaut"
+
+#, fuzzy
+#~ msgid "<b>Language auto-detection</b>"
+#~ msgstr "<b>Automatische Spracherkennung</b>"
+
+#, fuzzy
+#~ msgid "<b>Multiple API backends</b>"
+#~ msgstr "<b>Mehrere API-Backends</b>"
+
+#, fuzzy
+#~ msgid "⚠️ Single"
+#~ msgstr "⚠️ Einzel"
+
+#, fuzzy
+#~ msgid "<b>File import/export</b>"
+#~ msgstr "<b>Datei-Import/Export</b>"
+
+#, fuzzy
+#~ msgid "<b>Framework</b>"
+#~ msgstr "<b>Framework</b>"
+
+#, fuzzy
+#~ msgid "Agnostic"
+#~ msgstr "Agnostisch"
+
+#, fuzzy
+#~ msgid "Symfony"
+#~ msgstr "Symfony"
+
+#, fuzzy
+#~ msgid "<b>The key difference:</b> when you call <code>translateMessage('{count, plural, one {# item} other {# items}}', ['count' =&gt; 5], 'fr')</code>, this library does not send the raw ICU pattern to the translation API. It splits it into <code>{count} item</code> and <code>{count} items</code>, translates each independently, and reassembles a valid French ICU pattern. This prevents the API from corrupting <code>{count, plural, ...}</code> syntax, which virtually all translation APIs do when given raw ICU strings."
+#~ msgstr "<b>Der entscheidende Unterschied:</b> wenn Sie <code>translateMessage('{count, plural, one {# item} other {# items}}', ['count' =&gt; 5], 'fr')</code> aufrufen, sendet diese Bibliothek nicht das rohe ICU-Muster an die Übersetzungs-API. Sie teilt es in <code>{count} item</code> und <code>{count} items</code> auf, übersetzt jedes unabhängig und baut ein gültiges französisches ICU-Muster wieder zusammen. Dies verhindert, dass die API die <code>{count, plural, ...}</code>-Syntax beschädigt, was praktisch alle Übersetzungs-APIs tun, wenn ihnen rohe ICU-Strings gegeben werden."
+
+#, fuzzy
+#~ msgid "Your own implementations of the repository interfaces (any storage: MySQL, PostgreSQL, Redis, in-memory)"
+#~ msgstr "Eigene Implementierungen der Repository-Schnittstellen (jeder Speicher: MySQL, PostgreSQL, Redis, im Arbeitsspeicher)"
+
+#, fuzzy
+#~ msgid "Your own implementation of <code>TranslatorInterface</code> (wrapping DeepL, Google, OpenAI, etc.)"
+#~ msgstr "Eigene Implementierung von <code>TranslatorInterface</code> (umschließt DeepL, Google, OpenAI usw.)"
+
+#, fuzzy
+#~ msgid "The library manages four tables. You implement how they are stored."
+#~ msgstr "Die Bibliothek verwaltet vier Tabellen. Sie implementieren, wie sie gespeichert werden."
+
+#, fuzzy
+#~ msgid "1. Implement the repositories (7 interfaces)"
+#~ msgstr "1. Die Repositories implementieren (7 Schnittstellen)"
+
+#, fuzzy
+#~ msgid "2. Implement TranslatorInterface"
+#~ msgstr "2. TranslatorInterface implementieren"
