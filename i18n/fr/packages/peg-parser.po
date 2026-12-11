@@ -165,3 +165,13 @@ msgstr "<code>choice()</code> effectue un retour arrière : une alternative qui 
 #, fuzzy
 msgid "Development"
 msgstr "Développement"
+
+#. heading
+#, fuzzy
+msgid "A grammar from a recursive pattern"
+msgstr "Une grammaire à partir d'un motif récursif"
+
+#. paragraph
+#, fuzzy
+msgid "A grammar already written as a PCRE pattern, with <code>(?(DEFINE)…)</code>, <code>(?&amp;name)</code> or <code>(?R)</code>, need not be written again: <a href=\"https://github.com/EugeneErg/regex-grammar\">eugene-erg/regex-grammar</a> turns it into a <code>Grammar</code> whose named groups are the nodes of the tree, and finds where it and PCRE read a subject differently."
+msgstr "Une grammaire déjà écrite sous forme de motif PCRE, avec <code>(?(DEFINE)…)</code>, <code>(?&amp;name)</code> ou <code>(?R)</code>, n'a pas besoin d'être réécrite : <a href=\"https://github.com/EugeneErg/regex-grammar\">eugene-erg/regex-grammar</a> la transforme en un <code>Grammar</code> dont les groupes nommés sont les nœuds de l'arbre, et identifie où elle et PCRE lisent un sujet différemment."

@@ -171,6 +171,61 @@ msgstr "Массачусетский технологический инстит
 msgid "<code>GoogleInformalTranslator</code> implements <code>BatchTranslatorInterface</code>: the translator sends all texts of a message in one call. They are joined with numbered separators into requests of at most <code>maxBatchLength</code> characters. Texts are sent in a POST form body (Google rejects URLs longer than about 16 KB, which is only ~3 000 Cyrillic characters). If Google damages or reorders a separator, that request falls back to one request per text, so a batch never mixes up translations. The default, 30 000 characters, is the largest Google was seen to keep whole: at 60 000 it lost a separator, and the fallback would ask hundreds of requests instead of one."
 msgstr "<code>GoogleInformalTranslator</code> реализует <code>BatchTranslatorInterface</code>: переводчик отправляет все тексты сообщения за один вызов. Они объединяются с помощью пронумерованных разделителей в запросы длиной не более <code>maxBatchLength</code> символов. Тексты отправляются в теле формы POST (Google отклоняет URL-адреса длиной более 16 КБ, что составляет всего ~3 000 символов кириллицы). Если Google повредит или изменит порядок разделителя, этот запрос вернется к одному запросу на текст, поэтому пакет никогда не перепутает переводы. Значение по умолчанию, 30 000 символов, — это самый большой размер, который Google сохранял целиком: при 60 000 он терял разделитель, и резервный вариант запрашивал сотни запросов вместо одного."
 
+#. heading
+#, fuzzy
+msgid "Supported versions"
+msgstr "Поддерживаемые версии"
+
+#. table cell
+#, fuzzy
+msgid "Version"
+msgstr "Версия"
+
+#. table cell
+#, fuzzy
+msgid "Since"
+msgstr "С"
+
+#. table cell
+#, fuzzy
+msgid "Bug fixes"
+msgstr "Исправления ошибок"
+
+#. table cell
+#, fuzzy
+msgid "Security fixes"
+msgstr "Исправления уязвимостей"
+
+#. table cell
+#, fuzzy
+msgid "3.x — LTS"
+msgstr "3.x — LTS"
+
+#. table cell
+#, fuzzy
+msgid "until 4.0"
+msgstr "до 4.0"
+
+#. table cell
+#, fuzzy
+msgid "until 2028-12-02"
+msgstr "до 2028-12-02"
+
+#. table cell
+#, fuzzy
+msgid "2.x"
+msgstr "2.x"
+
+#. table cell
+#, fuzzy
+msgid "until 2027-06-02"
+msgstr "до 2027-06-02"
+
+#. paragraph
+#, fuzzy
+msgid "What the rows promise, and how to report a vulnerability: the <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">support policy</a> and the <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">security policy</a>."
+msgstr "Что обещают строки, и как сообщить об уязвимости: <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">политика поддержки</a> и <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">политика безопасности</a>."
+
 #, fuzzy
 #~ msgid "<code>GoogleInformalTranslator</code> implements <code>BatchTranslatorInterface</code>: the translator sends all texts of a message in one call. They are joined with numbered separators into requests of at most <code>maxBatchLength</code> characters. Texts are sent in a POST form body (Google rejects URLs longer than about 16 KB, which is only ~3 000 Cyrillic characters). If Google damages or reorders a separator, that request falls back to one request per text, so a batch never mixes up translations."
 #~ msgstr "<code>GoogleInformalTranslator</code> реализует <code>BatchTranslatorInterface</code>: переводчик отправляет все тексты сообщения за один вызов. Они объединяются с помощью пронумерованных разделителей в запросы длиной не более <code>maxBatchLength</code> символов. Тексты отправляются в теле формы POST (Google отклоняет URL-адреса длиной более 16 КБ, что составляет всего ~3 000 символов кириллицы). Если Google повредит или изменит порядок разделителя, этот запрос вернется к одному запросу на текст, поэтому пакет никогда не перепутает переводы."

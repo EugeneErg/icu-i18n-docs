@@ -170,3 +170,48 @@ msgstr "<code>getFile()</code> записывает новый каталог т
 #, fuzzy
 msgid "Development"
 msgstr "Развитие"
+
+#. heading
+#, fuzzy
+msgid "Supported versions"
+msgstr "Поддерживаемые версии"
+
+#. table cell
+#, fuzzy
+msgid "Version"
+msgstr "Версия"
+
+#. table cell
+#, fuzzy
+msgid "Since"
+msgstr "С"
+
+#. table cell
+#, fuzzy
+msgid "Bug fixes"
+msgstr "Исправления ошибок"
+
+#. table cell
+#, fuzzy
+msgid "Security fixes"
+msgstr "Исправления уязвимостей"
+
+#. table cell
+#, fuzzy
+msgid "1.x — LTS"
+msgstr "1.x — LTS"
+
+#. table cell
+#, fuzzy
+msgid "until 2.0"
+msgstr "до 2.0"
+
+#. table cell
+#, fuzzy
+msgid "until 2028-12-01"
+msgstr "до 2028-12-01"
+
+#. paragraph
+#, fuzzy
+msgid "What the rows promise, and how to report a vulnerability: the <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">support policy</a> and the <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">security policy</a>."
+msgstr "Что обещают строки, и как сообщить об уязвимости: <a href=\"https://github.com/EugeneErg/.github/blob/main/SUPPORT.md\">политика поддержки</a> и <a href=\"https://github.com/EugeneErg/.github/blob/main/SECURITY.md\">политика безопасности</a>."
