@@ -1,4 +1,10 @@
-# ICU i18n docs
+# ICU i18n docs — moved
+
+**The documentation moved to https://eugeneerg.github.io/docs/icu-i18n/** — [EugeneErg/docs](https://github.com/EugeneErg/docs),
+one site for every library of EugeneErg, with these pages, their translations (the catalogs of `i18n/` went there)
+and the translation in the browser. This repository publishes only redirects: every page the site had leads to the
+same page there, in the same language (`scripts/redirects.mjs`). What follows is how the site worked here.
+
 
 The documentation site of the ICU i18n translator and its packages: https://eugeneerg.github.io/icu-i18n-docs/
 
