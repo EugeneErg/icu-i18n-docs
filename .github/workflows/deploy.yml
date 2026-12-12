@@ -1,15 +1,11 @@
-# Builds the site and publishes it to GitHub Pages: on every push to main, by hand, and every
-# night, so the package pages follow the readmes of their repositories. The pages in other languages are
-# written from their catalogs (i18n/) with the translator itself, offline: the catalogs in git are the
-# translations, made once (see language.yml), and a text they do not have yet stays in English.
+# The site moved to https://eugeneerg.github.io/docs/icu-i18n/ (EugeneErg/docs). What is published here are
+# redirects: every page this site had leads to the same page there, in the same language (scripts/redirects.mjs).
 name: Deploy
 
 on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,25 +25,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: intl, pdo_sqlite
-          tools: composer
-      - run: npm ci
-      - run: composer install --no-interaction --no-progress
-      - run: npm run readmes
-      - run: npm run sources
-      - run: php bin/translate.php --offline
-      # the translator the browser runs for any other language: PHP compiled to WebAssembly, with this PHAR
-      - run: composer install --working-dir=wasm --no-dev --no-interaction --no-progress
-      - run: php -d phar.readonly=0 wasm/build.php
-      - run: npx vitepress build docs
+      - run: node scripts/redirects.mjs
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:
-          path: docs/.vitepress/dist
+          path: dist
 
   deploy:
     if: github.event_name != 'pull_request'
